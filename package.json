@@ -1,0 +1,10 @@
+{
+  "name": "kat-karsiligi",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Gerçek İstanbul haritasında müteahhitlik oyunu",
+  "scripts": {
+    "start": "python3 -m http.server 8123",
+    "test": "node test/oyuncu.js && node test/kadro.js"
+  }
+}

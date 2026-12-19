@@ -1,0 +1,38 @@
+"""ChatGPT sayfasını tek tek oyun görseline böler.
+Kullanım (depo kökünden): python3 arac/kes.py gorsel-kaynak/binalar.webp binalar
+Gerekenler: pip install pillow numpy scipy scikit-image"""
+import sys,json,os
+import numpy as np
+from PIL import Image
+from collections import deque
+SAYFA={'kadro':(4,3,[f'aday_{i}' for i in range(12)],240),'ofisler':(4,2,[f'ofis_{i}' for i in range(8)],420),'reklam':(4,3,['ikon_k_'+x for x in 'ilan pano radyo sosyal tv gala'.split()]+['ikon_g_'+x for x in 'arsa proje saha satis finans reklam'.split()],160),'tvreklam':(1,1,['tvreklam'],900),'binalar':(3,2,['bina_apartman','bina_butik','bina_site','bina_ofis','bina_rezidans','bina_karma'],520),
+'simgeler1':(4,3,['ikon_'+x for x in 'cimento demir tugla ince kazi kaba para anahtar kaya orta gevsek yildiz'.split()],160),
+'simgeler2':(4,2,['ikon_'+x for x in 'harita santiye arsa malzeme sirket gorev kilit ayar'.split()],160),
+'kisiler':(3,2,['kisi_'+x for x in 'usta denetci komsu satici sahip rakip'.split()],360),
+'asamalar':(4,2,['saha_'+x for x in 'eski cukur temel kaba1 kaba2 ince agac malzeme'.split()],440),'taban':(3,2,['taban_'+x for x in 'bos santiye bahce eski cim otopark'.split()],460),'dekor':(4,3,['dekor_'+x for x in 'ev sari pembe bakkal cami park cay okul agac servi araba taksi'.split()],300),'manzara':(1,1,['manzara'],1200),'kapak':(1,1,['kapak'],1200),'uygulama':(1,1,['uygulama'],1024)}
+def saydam(im):
+    a=np.array(im.convert('RGBA'))
+    if (a[...,3]<20).mean()>.08: return a
+    h,w=a.shape[:2]; z=np.median(np.concatenate([a[0,:,:3],a[-1,:,:3],a[:,0,:3],a[:,-1,:3]]),0)
+    yakin=(np.abs(a[...,:3].astype(int)-z).sum(2)<48); from scipy import ndimage as N
+    et,_=N.label(yakin); ken=set(et[0])|set(et[-1])|set(et[:,0])|set(et[:,-1]); ken.discard(0); a[np.isin(et,list(ken)),3]=0; return a
+def kes(yol,ad,hedef='img'):
+    s,r,l,b=SAYFA[ad]; im=Image.open(yol); os.makedirs(hedef,exist_ok=True)
+    if s*r==1: im=im.convert('RGB'); im.thumbnail((b,b)); uz='.png' if ad=='uygulama' else '.jpg'; im.save(f'{hedef}/{l[0]}{uz}',quality=86); l=[l[0]+uz]
+    else:
+        from scipy import ndimage as N
+        a=saydam(im); h,w=a.shape[:2]; tum=a[...,3]>30
+        # hücreler: her satır ve sütun sınırını en boş yerden geçir, sonra her pikseli en yakın çekirdeğe ver
+        cek=np.zeros((h,w),int)
+        for k in range(s*r):
+            cx=int((k%s+.5)*w/s); cy=int((k//s+.5)*h/r); dx,dy=int(w/s*.22),int(h/r*.22); cek[cy-dy:cy+dy,cx-dx:cx+dx]=k+1
+        cek[~(a[...,3]>30)]=0
+        from skimage.segmentation import watershed
+        uz=N.distance_transform_edt(tum); et=watershed(-uz,cek,mask=tum); hucre={k:[k+1] for k in range(s*r) if (et==k+1).any()}
+        for k,x in enumerate(l):
+            assert k in hucre,f'{x} bulunamadı'; m=np.isin(et,hucre[k]); q=a.copy(); q[~m,3]=0; i=Image.fromarray(q); i=i.crop(i.getchannel('A').getbbox()); i.thumbnail((b,b),Image.LANCZOS)
+            if x.startswith('ikon_'): k2=Image.new('RGBA',(b,b)); k2.paste(i,((b-i.width)//2,(b-i.height)//2)); i=k2
+            i.save(f'{hedef}/{x}.webp',quality=88,method=6)
+        l=[x+'.webp' for x in l]
+    p=f'{hedef}/liste.json'; v=json.load(open(p)) if os.path.exists(p) else []; json.dump(sorted(x for x in set(v)|set(l) if not x.startswith('uygulama')),open(p,'w')); return l
+if __name__=='__main__': print(kes(sys.argv[1],sys.argv[2]))

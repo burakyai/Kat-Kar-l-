@@ -1,0 +1,22 @@
+"""Telefon boyutunda gerçek tarayıcıda oynar: yeni oyun, anlaşma, inşaat, bütün ekranlar, kayıt.
+Kullanım: python3 test/ekran.py   (pip install playwright && playwright install chromium)"""
+import asyncio,subprocess,sys,os,time
+from playwright.async_api import async_playwright
+KOK=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+async def main():
+  async with async_playwright() as p:
+    b=await p.chromium.launch(args=['--no-sandbox']); c=await b.new_context(viewport={'width':393,'height':800},has_touch=True,locale='tr-TR',ignore_https_errors=True)
+    pg=await c.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)))
+    await pg.goto('http://localhost:8199/index.html'); await pg.wait_for_function("document.getElementById('fbt').textContent=='Şirketi kur'",timeout=30000)
+    await pg.click('#fbt'); await pg.wait_for_timeout(3500); await pg.click('#gst'); await pg.click('[data-a=teklif]'); await pg.click('[data-k=temel][data-v="1"]'); await pg.click('[data-a=basla]')
+    await pg.evaluate("O.ilerle(62);S.olay=null;S.sonOlay=1e9;O.olaylar.length=0;S.para=9e7;S.lv=5")
+    assert await pg.evaluate("Object.keys(S.proje).length")==1
+    tas=await pg.evaluate("""()=>{const r={};for(const k of ['genel','kadro','ofisler','reklam']){SEK=k;ac('sirket');r[k]=$('ic').scrollWidth-$('ic').clientWidth}for(const k of ['malzeme','santiyeler','ilanlar','gorev','ayar','kayit']){ac(k);r[k]=$('ic').scrollWidth-$('ic').clientWidth}ac('arsa',S.ilk);r.santiye=$('ic').scrollWidth-$('ic').clientWidth;return r}""")
+    assert all(v<=0 for v in tas.values()),tas
+    assert await pg.evaluate("O.iseAl(S.aday.find(a=>a.rol==='satis').id)===null&&O.merkezBuyut()===null&&O.reklamVer('tv',-1,'aile')===null")
+    assert await pg.evaluate("kodCoz(kodla(S)).lv===S.lv&&kodCoz('bozuk')===null")
+    await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()")==1
+    assert not er,er; print('ekran testi geçti'); await b.close()
+s=subprocess.Popen([sys.executable,'-m','http.server','8199'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
+try: asyncio.run(main())
+finally: s.kill()
