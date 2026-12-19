@@ -15,7 +15,15 @@ async def main():
     assert all(v<=0 for v in tas.values()),tas
     assert await pg.evaluate("O.iseAl(S.aday.find(a=>a.rol==='satis').id)===null&&O.merkezBuyut()===null&&O.reklamVer('tv',-1,'aile')===null")
     assert await pg.evaluate("kodCoz(kodla(S)).lv===S.lv&&kodCoz('bozuk')===null")
-    await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()")==1
+    # mağaza: deneme satın alma, bilet, hız, ödüllü reklam, elit kadro
+    tas=await pg.evaluate("()=>{const r={};for(const k of ['magaza','hiz','elit']){ac(k);r[k]=$('ic').scrollWidth-$('ic').clientWidth}return r}"); assert all(v<=0 for v in tas.values()),tas
+    await pg.evaluate("ac('magaza')"); await pg.click('[data-a=al][data-v=bilet5]'); await pg.click('[data-z="1"]'); await pg.wait_for_function("CZ.bilet===6")
+    await pg.evaluate("ac('arsa',S.ilk)"); await pg.click('[data-a=bilet]'); await pg.click('[data-a=bilet]'); await pg.wait_for_function("O.asama(S.proje[S.ilk])==='bitti'&&CZ.bilet===5")
+    await pg.wait_for_function("!$('dia').hidden"); await pg.click('#dia [data-t]'); await pg.evaluate("CZ.hiz4=0;S.hiz=1;ac('hiz')"); await pg.click('[data-v="4"]'); assert await pg.evaluate('S.hiz')==1
+    await pg.click('[data-a=rhiz]'); await pg.wait_for_selector('#rek button:not([hidden]):not(.vaz)',timeout=9000); await pg.click('#rek button:not(.vaz)'); assert await pg.evaluate('S.hiz===2&&CZ.hiz2>590')
+    await pg.evaluate("ac('elit')"); await pg.click('[data-a=al][data-v=elit_satis]'); await pg.click('[data-z="1"]'); await pg.wait_for_function("S.kadro.satis&&S.kadro.satis.elit")
+    await pg.evaluate("O.elitBirak('satis')"); assert await pg.evaluate("O.kadroSay()")==1
+    await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()===1&&CZ.bilet===5&&CZ.elit.satis")
     assert not er,er; print('ekran testi geçti'); await b.close()
 s=subprocess.Popen([sys.executable,'-m','http.server','8199'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 try: asyncio.run(main())

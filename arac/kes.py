@@ -5,7 +5,7 @@ import sys,json,os
 import numpy as np
 from PIL import Image
 from collections import deque
-SAYFA={'kadro':(4,3,[f'aday_{i}' for i in range(12)],240),'ofisler':(4,2,[f'ofis_{i}' for i in range(8)],420),'reklam':(4,3,['ikon_k_'+x for x in 'ilan pano radyo sosyal tv gala'.split()]+['ikon_g_'+x for x in 'arsa proje saha satis finans reklam'.split()],160),'tvreklam':(1,1,['tvreklam'],900),'binalar':(3,2,['bina_apartman','bina_butik','bina_site','bina_ofis','bina_rezidans','bina_karma'],520),
+SAYFA={'elit':(3,2,[f'aday_e{i}' for i in range(6)],300),'magaza':(4,2,['ikon_m_'+x for x in 'hiz bilet reklamsiz elit sandik hediye klaket magaza'.split()],180),'kadro':(4,3,[f'aday_{i}' for i in range(12)],240),'ofisler':(4,2,[f'ofis_{i}' for i in range(8)],420),'reklam':(4,3,['ikon_k_'+x for x in 'ilan pano radyo sosyal tv gala'.split()]+['ikon_g_'+x for x in 'arsa proje saha satis finans reklam'.split()],160),'tvreklam':(1,1,['tvreklam'],900),'binalar':(3,2,['bina_apartman','bina_butik','bina_site','bina_ofis','bina_rezidans','bina_karma'],520),
 'simgeler1':(4,3,['ikon_'+x for x in 'cimento demir tugla ince kazi kaba para anahtar kaya orta gevsek yildiz'.split()],160),
 'simgeler2':(4,2,['ikon_'+x for x in 'harita santiye arsa malzeme sirket gorev kilit ayar'.split()],160),
 'kisiler':(3,2,['kisi_'+x for x in 'usta denetci komsu satici sahip rakip'.split()],360),

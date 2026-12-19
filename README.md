@@ -22,6 +22,8 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 |---|---|
 | `motor.js` | Oyunun kuralları: arsa, pazarlık, inşaat aşamaları, satış, malzeme borsası, olaylar, görevler. Ekrandan bağımsız. |
 | `kadro.js` | Çalışanlar, merkez ve satış ofisleri, reklam. Motorun üstüne eklenir. |
+| `magaza.js` | Hız, bitirme bileti, elit kadro ve reklam kuralları. Ürünler ve önerilen fiyatlar `URUN` listesinde. |
+| `odeme.js` | Ödeme ve reklam köprüsü. App Store kabuğu bağlanana kadar deneme modunda çalışır. |
 | `harita.js` | Harita çizimi, dokunma, mahalle ve ara sokak düzeni. |
 | `cizim.js` | Simgeler, portreler, şantiye sahneleri. Görsel yüklenmezse yedek çizim devreye girer. |
 | `arayuz.js` | Ekranlar, kayıt sistemi, oyun döngüsü. |
@@ -46,6 +48,16 @@ python3 test/ekran.py    # gerçek tarayıcıda oynar, bütün ekranları ve kay
 - Bina türleri: `TIP`, aşamaların süresi: `sure()`, gider ve malzeme: `ASAMA` ve `MALZ`
 - Olaylar ve görevler: `OLAY` ve `GOREV`. Seçimlerin sonucu oyuncuya önceden gösterilmez.
 - Çalışan, ofis ve reklam: `kadro.js` başındaki `ROL`, `OZ`, `MERKEZ`, `REKLAM`
+
+## Mağaza ve reklam
+
+Şu an **deneme modunda**: para çekilmez, reklam yerine deneme ekranı çıkar. Gerçek satış için iOS kabuğu `window.KKYerel` nesnesini tanımlar. Beklenen işlevler `odeme.js` başında yazılı: `satinAl`, `geriYukle`, `fiyatlar`, `odulluReklam`, `araReklam`.
+
+- Ürün kimlikleri `magaza.js` içindeki `URUN` anahtarlarıdır (`hizK`, `bilet5`, `elit` gibi). App Store Connect'te aynı adlarla açılmalı.
+- `kalici` olanlar tüketilmeyen, `tuketim` olanlar tüketilen ürün olarak tanımlanır.
+- Satın alınanlar oyun kaydından ayrı, cüzdanda durur. Yeni oyun ya da eski kayıt açmak onları silmez ve çoğaltmaz.
+- Oyun hızı: 1× hızda bir gün `GUN_SN` (3) saniye.
+- Yayından önce deneme modu kapatılmalı, yoksa herkes ürünleri bedava alır.
 
 ## Kayıt
 
