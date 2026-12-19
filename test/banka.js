@@ -27,4 +27,6 @@ o=yeni();p0=o.s.para;const r=o.mevduatOran(3);A.equal(o.mevduatAc(10e6,3),null);
 o=yeni();p=biten(o);bitir(o,p);const h=o.satisHizi(p);A.equal(o.konutAc('cinar'),null);yak(o.satisHizi(p)/h,1.35,.001);A(o.konutAc('marti'));q0=o.s.para;const g=Math.round(o.fiyat(p));yak(o.sat(p,1),g*.975,3);gun(o,181);A.equal(o.s.banka.konut,null);
 // eski kayıt: borç aynı tutarla taksitli krediye döner, görev sırası kaymaz
 o=yeni();const s=JSON.parse(JSON.stringify(o.s));delete s.banka;s.borc=10e6;s.gorev=9;const e=new K.Oyun(H,s);A.equal(e.s.borc,10e6);A.equal(e.s.banka.kredi.length,1);A.equal(e.s.gorev,10);const j=JSON.parse(JSON.stringify(e.s)),e2=new K.Oyun(H,j);A.equal(e2.s.gorev,10);A.equal(e2.s.banka.kredi.length,1);
+// toplu alım teklifi gelip daireler bu arada satılmışsa oyun hata vermez
+o=yeni();o.s.olay={id:'toplu',i:null};A(o.olayCevap(0).includes('eli boş'));A.equal(o.s.olay,null);
 console.log('banka testi geçti');

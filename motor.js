@@ -178,7 +178,7 @@ class Oyun {
  // ——— olaylar: seçimin sonucu önceden gösterilmez
  olaySec(g) { const s=this.s, ps=Object.values(s.proje).filter(p=>this.asama(p)!=='bitti'); const uy=OLAY.filter(o=>o.id!==s.sonId&&(!o.as||ps.some(p=>o.as.includes(this.asama(p))))&&(!o.kos||o.kos(this))); if (!uy.length) return; const o=uy[Math.floor(Math.random()*uy.length)]; const p=o.as?ps.filter(p=>o.as.includes(this.asama(p)))[0]:null; s.olay={id:o.id,i:p?p.i:null}; s.sonOlay=g; s.sonId=o.id; this.olaylar.push({tur:'olay'}); }
  olayBilgi() { const s=this.s; if (!s.olay) return null; const o=OLAY.find(x=>x.id===s.olay.id); return {...o,yer:s.olay.i!=null?`${this.arsa[s.olay.i].mah}, ${this.ilce[this.arsa[s.olay.i].d]}`:s.ad}; }
- olayCevap(n) { const s=this.s,o=OLAY.find(x=>x.id===s.olay.id),p=s.olay.i!=null?s.proje[s.olay.i]:null; const r=o.sec[n].f(this,p||{alan:1000}); s.olay=null; return r; }
+ olayCevap(n) { const s=this.s,o=OLAY.find(x=>x.id===s.olay.id),p=s.olay.i!=null?s.proje[s.olay.i]:null; if (o.id==='toplu'&&!o.kos(this)) { s.olay=null; return 'Sen düşünürken daireler satıldı. Yatırımcı eli boş döndü.'; } const r=o.sec[n].f(this,p||{alan:1000}); s.olay=null; return r; }
  // ——— görevler
  gorevDurum() { const g=GOREV[this.s.gorev]; return g?{...g,tamam:g.k(this)}:null; }
  gorevAl() { const g=this.gorevDurum(); if (!g||!g.tamam) return 'Görev bitmedi.'; this.s.para+=g.o; this.s.gorev++; this.xpVer(g.x||15); return null; }
