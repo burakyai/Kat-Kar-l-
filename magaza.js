@@ -1,7 +1,7 @@
 // MAĞAZA — hız, bitirme bileti, elit kadro, reklam. Motorun üstüne eklenir, ekrandan bağımsızdır.
 (function (kok) {
 'use strict';
-const K = typeof module !== 'undefined' ? require('./kadro.js') : kok.KK, P = K.Oyun.prototype;
+const K = typeof module !== 'undefined' ? require('./banka.js') : kok.KK, P = K.Oyun.prototype;
 // 1× hızda bir oyun günü kaç gerçek saniye sürer
 const GUN_SN = 3;
 const SAAT = 3600;

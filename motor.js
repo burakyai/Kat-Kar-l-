@@ -162,7 +162,7 @@ class Oyun {
   const g1=Math.floor(s.gun); for (let g=g0+1;g<=g1;g++) this.gunluk(g);
  }
  gunluk(g) { const s=this.s;
-  s.para+=this.kiraGun()-this.maasGun()-s.borc*.028/30*(this.faizCarpan?this.faizCarpan():1);
+  s.para+=this.kiraGun()-this.maasGun()-(s.banka?0:s.borc*.028/30);
   if (g%3===0) for (const k in s.piyasa) { const q=s.piyasa[k]; if (!q.s||q.s<g) { q.s=g+25+Math.random()*60; q.hd=.74+Math.random()*.62; } q.o=sik(q.o+(q.hd-q.o)*.06+(Math.random()-.5)*.045,.65,1.5); q.h.push(+q.o.toFixed(3)); if (q.h.length>60) q.h.shift(); }
   if (g%10===0) { s.egim=sik(s.egim+(Math.random()-.5)*.012+(1.02-s.endeks)*.015,-.02,.02); s.endeks=sik(s.endeks+s.egim,.8,1.3); s.kasa.push(Math.round(s.para/1e4)); if (s.kasa.length>60) s.kasa.shift(); }
   if (g%5===0) { for (const i in s.ilan) { const l=s.ilan[i]; if (l.t==='benim') continue; if (s.gun>l.bit) { if (l.t==='anlasma') { this.itibar(-4); this.ekle('kotu',`${this.arsa[i].mah}: başlamadığın için anlaşma düştü`); } if (Math.random()<.5) this.rakibeVer(i); else delete s.ilan[i]; } }

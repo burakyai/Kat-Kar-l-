@@ -23,6 +23,13 @@ async def main():
     await pg.click('[data-a=rhiz]'); await pg.wait_for_selector('#rek button:not([hidden]):not(.vaz)',timeout=9000); await pg.click('#rek button:not(.vaz)'); assert await pg.evaluate('S.hiz===2&&CZ.hiz2>590')
     await pg.evaluate("ac('elit')"); await pg.click('[data-a=al][data-v=elit_satis]'); await pg.click('[data-z="1"]'); await pg.wait_for_function("S.kadro.satis&&S.kadro.satis.elit")
     await pg.evaluate("O.elitBirak('satis')"); assert await pg.evaluate("O.kadroSay()")==1
+    # banka: kasaya dokun, kredi çek, çeyreğini öde, vadeli hesap aç ve boz, konut kredisi anlaşması yap
+    await pg.evaluate("kapat();$('dia').hidden=true;S.para=6e7;S.borc=0;S.banka.kredi=[];S.banka.not=1300;S.lv=8"); await pg.click('#kasa'); tas=await pg.evaluate("()=>{const r={};for(const k of ['banka','kredi','mevduat','konutk']){ac(k);r[k]=$('ic').scrollWidth-$('ic').clientWidth}SEK='banka';ac('sirket');return r}"); assert all(v<=0 for v in tas.values()),tas
+    await pg.click('[data-a=git2][data-v=kredi]'); await pg.click('[data-k=kb][data-v=cinar]'); await pg.click('[data-k=kv][data-v="24"]'); await pg.evaluate("$('kx').value=8e6;$('kx').dispatchEvent(new Event('input',{bubbles:true}))"); p0=await pg.evaluate('S.para'); await pg.click('[data-a=kal]'); assert await pg.evaluate("S.banka.kredi[0].ay===24&&S.banka.kredi[0].ana===8e6&&S.banka.kredi[0].b==='cinar'&&S.para")>p0+7e6
+    await pg.click('[data-a=kode][data-k="4"]'); assert await pg.evaluate("Math.abs(S.borc-6e6)<2e5")
+    await pg.click('[data-a=git2][data-v=mevduat]'); await pg.click('[data-k=mv][data-v="6"]'); await pg.click('[data-a=mac]'); assert await pg.evaluate("S.banka.mevduat[0].ay")==6
+    await pg.click('[data-a=mboz]'); await pg.click('[data-a=mboz]'); assert await pg.evaluate("S.banka.mevduat.length")==0
+    await pg.evaluate("ac('konutk')"); await pg.click('[data-a=konutac][data-v=marti]'); assert await pg.evaluate("S.banka.konut.b")=='marti'
     await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()===1&&CZ.bilet===5&&CZ.elit.satis")
     assert not er,er; print('ekran testi geçti'); await b.close()
 s=subprocess.Popen([sys.executable,'-m','http.server','8199'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)

@@ -22,6 +22,8 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 |---|---|
 | `motor.js` | Oyunun kuralları: arsa, pazarlık, inşaat aşamaları, satış, malzeme borsası, olaylar, görevler. Ekrandan bağımsız. |
 | `kadro.js` | Çalışanlar, merkez ve satış ofisleri, reklam. Motorun üstüne eklenir. |
+| `banka.js` | Bankalar, kredi notu, taksitli kredi, proje kredisi, ipotek, haciz, vadeli hesap, konut kredisi anlaşması. |
+| `banka-ekran.js` | Banka ekranları ve düğmeleri. |
 | `magaza.js` | Hız, bitirme bileti, elit kadro ve reklam kuralları. Ürünler ve önerilen fiyatlar `URUN` listesinde. |
 | `odeme.js` | Ödeme ve reklam köprüsü. App Store kabuğu bağlanana kadar deneme modunda çalışır. |
 | `harita.js` | Harita çizimi, dokunma, mahalle ve ara sokak düzeni. |
@@ -47,6 +49,7 @@ python3 test/ekran.py    # gerçek tarayıcıda oynar, bütün ekranları ve kay
 - İlçe fiyatı, açılma seviyesi, aranan daire: `motor.js` içinde `ILCE`
 - Bina türleri: `TIP`, aşamaların süresi: `sure()`, gider ve malzeme: `ASAMA` ve `MALZ`
 - Olaylar ve görevler: `OLAY` ve `GOREV`. Seçimlerin sonucu oyuncuya önceden gösterilmez.
+- Banka şartları, kredi türleri ve vadeli hesap oranları: `banka.js` başındaki `BANKA`, `KREDI`, `VADE`
 - Çalışan, ofis ve reklam: `kadro.js` başındaki `ROL`, `OZ`, `MERKEZ`, `REKLAM`
 
 ## Mağaza ve reklam
