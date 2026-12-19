@@ -11,6 +11,9 @@ function yuvaYaz(n) { S.son = Date.now(); const k = { ad: S.ad, lv: S.lv, para: 
 async function yuvaOku() { for (const n of [1, 2, 3]) { try { const y = JSON.parse(localStorage.getItem(ANAHTAR + '.y' + n)); if (y && y.j) YUVA[n] = y; } catch (e) {} if (bulutKok) try { const d = await bulutKok.doc('yuva' + n).get(); if (d.exists && (!YUVA[n] || d.data().son > YUVA[n].son)) YUVA[n] = { ...d.data() }; } catch (e) {} } }
 let bulutKok = null;
 async function bulutAc() { try { const db = await claude.use('db'), u = await claude.use('user'); if (!db || !u) return null; const id = await u.id(); if (!id) return null; bulutKok = db.collection('data/users/' + id); bulut = bulutKok.doc('katkarsiligi'); setTimeout(() => { yuvaOku(); cuzdanOku(); }, 50); const s = await bulut.get(); if (s.metadata && s.metadata.fromCache && !s.exists) return null; return s.exists ? s.data() : 0; } catch (e) { return null; } }
+// iPhone'da çift dokunuş ve iki parmak sayfayı büyütmesin (harita kendi yakınlaştırmasını kullanır)
+for (const x of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(x, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 // ——— bildirim
 let sonBil = 0; function bildir(m, t = 'bilgi') { const d = document.createElement('div'); d.className = t; d.textContent = m; $('bil').append(d); while ($('bil').children.length > (ekran ? 1 : 2)) $('bil').firstChild.remove(); setTimeout(() => d.remove(), 2600); }
 const dene = e => { if (e) bildir(e, 'kotu'); else { ses(1); } yenile(); kaydet(); return !e; };
