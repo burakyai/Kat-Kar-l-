@@ -45,7 +45,14 @@ const ASAMA_GORSEL = p => { const k = p.ai >= p.as.length ? 'bitti' : p.as[p.ai]
 // Haritadaki arsa: önce eşkenar dörtgen taban, sonra tam ortasına bina. T: tabanın ekrandaki genişliği. Çizimin yüksekliğini döndürür.
 const TABAN_EN = { saha_cukur: .8, saha_temel: .74, saha_kaba1: .58, saha_kaba2: .53, saha_ince: .53, saha_eski: .52, bina_apartman: .54, bina_butik: .54, bina_site: 1, bina_ofis: .54, bina_rezidans: .4, bina_karma: .86 };
 function tabanKoy(c, ad, x, y, T) { const im = GORSEL['taban_' + ad]; if (!im) return 0; const h = T * im.height / im.width; c.drawImage(im, x - T / 2, y + T * .315 - h, T, h); return T * .3; }
-function sahaKoy(c, ad, x, y, T) { const im = GORSEL[ad]; if (!im) return 0; const g = T * (TABAN_EN[ad] || .6), h = g * im.height / im.width, alt = y + g * .285; if (!['saha_cukur', 'saha_temel', 'bina_site'].includes(ad)) { c.fillStyle = '#14213A33'; c.beginPath(); c.moveTo(x - g * .48, alt - g * .27); c.lineTo(x, alt); c.lineTo(x + g * .74, alt - g * .34); c.lineTo(x + g * .3, alt - g * .6); c.fill(); } c.drawImage(im, x - g / 2, alt - h, g, h); return h - g * .285; }
+// Kazı çukuru yere gömülü çizilir: görselin yalnızca ağız kısmı, şantiye bariyerlerinin içindeki toprağa kırpılarak konur.
+// AGIZ: görseldeki ağzın köşeleri (üst, sağ, alt, sol), görselin kendi pikseliyle.
+const AGIZ = { saha_cukur: [[190, 6], [377, 100], [190, 214], [5, 100]] };
+function cukurKoy(c, ad, x, y, T) { const im = GORSEL[ad], q = AGIZ[ad], k = T * .72 / (q[1][0] - q[3][0]) * (im.width / 381), cx = (q[1][0] + q[3][0]) / 2, cy = (q[0][1] + q[2][1]) / 2, ox = x - cx * k, oy = y + T * .014 - cy * k, n = im.width / 381;
+ c.save(); c.beginPath(); q.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](ox + a * n * k / n, oy + b * n * k / n)); c.closePath(); c.clip(); c.drawImage(im, ox, oy, im.width * k / n, im.height * k / n);
+ // ağzın kenarı: içe düşen hafif gölge, çukurun derinliğini belli eder
+ c.lineWidth = Math.max(1, T * .012); c.strokeStyle = '#3B241466'; c.stroke(); c.restore(); return y - (oy + q[0][1] * k); }
+function sahaKoy(c, ad, x, y, T) { const im = GORSEL[ad]; if (!im) return 0; if (AGIZ[ad]) return cukurKoy(c, ad, x, y, T); const g = T * (TABAN_EN[ad] || .6), h = g * im.height / im.width, alt = y + g * .285; if (!['saha_cukur', 'saha_temel', 'bina_site'].includes(ad)) { c.fillStyle = '#14213A33'; c.beginPath(); c.moveTo(x - g * .48, alt - g * .27); c.lineTo(x, alt); c.lineTo(x + g * .74, alt - g * .34); c.lineTo(x + g * .3, alt - g * .6); c.fill(); } c.drawImage(im, x - g / 2, alt - h, g, h); return h - g * .285; }
 function binaCiz(c, m, kose, kat, topKat, tip, s, insaat, renk) {
   const img = GORSEL['bina_' + tip];
   if (img && !insaat) { const g = Math.hypot(kose[1][0] - kose[0][0], kose[1][1] - kose[0][1]) * 1.9, h = g * img.height / img.width, y = Math.max(...kose.map(k => k[1])); c.drawImage(img, m[0] - g / 2, y - h + g * .06, g, h); return; }
