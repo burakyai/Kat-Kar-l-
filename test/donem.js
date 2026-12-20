@@ -1,5 +1,5 @@
 // Rakip, açık artırma, ihale, şehir, deprem, ödül ve halka arz hesapları doğru mu
-const K=require('../donem.js'),H=require('./harita.js'),A=require('assert'),C=K.Cuzdan;
+const K=require('../gorev.js'),H=require('./harita.js'),A=require('assert'),C=K.Cuzdan;
 const yeni=(lv=12,para=3e9)=>{const o=K.Oyun.yeni(H,'T','#f60','Esenyurt');o.s.sonOlay=1e9;o.s.sonDeprem=1e9;o.s.lv=lv;o.s.para=para;o.s.ist.bitti=3;return o},yak=(a,b,e=2)=>A(Math.abs(a-b)<=e,`${a} != ${b}`);
 const bina=(o,i,ek)=>{o.s.ilan[i]={t:'benim',maliyet:1e6,bit:1e9};A.equal(o.basla(i,{tip:'apartman',temel:o.arsa[i].zemin,kalite:1,karma:1}),null);const p=o.s.proje[i];p.ai=p.as.length;p.bitis=o.s.gun;return Object.assign(p,ek)};
 // İstanbul'un numaraları yeni şehirler eklenince değişmedi

@@ -1,5 +1,5 @@
 // Banka hesapları doğru mu: taksit, erken ödeme, proje kredisi, ipotek, haciz, vadeli hesap, eski kayıt
-const K=require('../donem.js'),H=require('./harita.js'),A=require('assert');
+const K=require('../gorev.js'),H=require('./harita.js'),A=require('assert');
 const yeni=()=>{const o=K.Oyun.yeni(H,'T','#f60','Esenyurt');o.s.sonOlay=1e9;return o},yak=(a,b,e=2)=>A(Math.abs(a-b)<=e,`${a} != ${b}`);
 const gun=(o,n)=>{for(let i=0;i<n;i++)o.bankaGun(Math.floor(o.s.gun=Math.floor(o.s.gun)+1))};
 const biten=o=>{o.teklif(o.s.ilk,40);o.basla(o.s.ilk,{tip:'apartman',temel:1,kalite:1,karma:1});const p=o.s.proje[o.s.ilk];p.satis=false;return p};

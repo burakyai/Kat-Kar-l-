@@ -1,5 +1,5 @@
 // otomatik oyuncu: dengeyi ve kilitlenmeyi ölçer
-const K=require('../donem.js'),H=require('./harita.js');
+const K=require('../gorev.js'),H=require('./harita.js');
 function oyna(gun,ilce){const o=K.Oyun.yeni(H,'Test','#f60',ilce),s=o.s;let iz=[],eksi=0,kon=0;
  for(let g=0;g<gun;g++){o.adim(.5);o.adim(.5);o.olaylar.length=0;
   if(![s.para,s.borc,s.endeks,s.itibar,s.xp].every(Number.isFinite))throw Error('NaN '+g);
@@ -14,7 +14,7 @@ function oyna(gun,ilce){const o=K.Oyun.yeni(H,'Test','#f60',ilce),s=o.s;let iz=[
    for(const h of [...s.ihale])if(s.para>h.b*.5)o.ihaleVer(h.id,.84);for(const e of o.eserSuren())if(o.eserTahmin(e)>o.eserKalan(e)&&!e.gece)o.eserGece(e.id);
    for(let k=1;k<K.SEHIR.length;k++)if(!s.sehir.includes(k)&&s.para>3*K.SEHIR[k].b)o.sehirAc(k);if(!s.borsa&&s.para>0&&!o.arzEngel())o.halkaArz(.25);if(s.lv>=9)for(const f of o.rakipler())if(f.dar&&s.para>o.rakipFiyat(f.r)*2)o.rakipAl(f.r)}
   if(g%5==0){if(!s.alisti)o.malzAl('tugla',5);const sik=ac.length<1;if(sik&&s.para<15e6)o.krediCek(20e6);
-   if(ac.length<Math.min(6,1+s.lv/3))for(const i in s.ilan){const l=s.ilan[i],a=o.arsa[i];
+   if(ac.length<Math.min(6,1+s.lv/3))for(const i in s.ilan){const l=s.ilan[i],a=o.arsa[i];if(l.t==='mezat')continue;
     const plan=()=>{const t=Object.keys(K.TIP).filter(t=>K.TIP[t].lv<=s.lv&&a.m2>=K.TIP[t].min).pop();return{tip:t,temel:a.zemin,kalite:o.sinif(a),karma:K.ILCE[o.ilce[a.d]][2]}};
     const h=o.hesap(a,plan(),{t:l.t==='benim'?'sat':l.t,pay:l.pay||l.istek});
     if(s.para<h.maliyet*.55+(l.fiyat||0))continue;

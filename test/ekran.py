@@ -45,6 +45,18 @@ async def main():
     await pg.wait_for_timeout(2000); await pg.evaluate("H.sehirSec(0);ac('oduller')"); await pg.click('[data-a=gunluk]'); assert await pg.evaluate("O.gunlukDurum(CZ).alindi")
     await pg.evaluate("ac('borsa')"); await pg.click('[data-a=arz]'); await pg.click('[data-a=arz]'); await pg.click('#dia [data-t]'); assert await pg.evaluate("!!S.borsa")
     await pg.evaluate("S.proje[S.ilk].guvenli=false;S.proje[S.ilk].ai=99;S.proje[S.ilk].kusur=1;O.depremOl(S.gun,0,6.9)"); await pg.click('#dia [data-g="1"]'); await pg.click('[data-a=onar]'); assert await pg.evaluate("!S.proje[S.ilk].hasar")
+    # görevler: günün beş işi, hediye, sırası gelmemiş şirket görevi, gün dönünce yenilenme
+    await pg.evaluate("$('dia').hidden=true;O.olaylar.length=0;S.gun5=null;S.lv=40;S.hiz=0;ac('gorev')"); assert await pg.evaluate("document.querySelectorAll('.g5>div').length===5&&$('ic').scrollWidth<=$('ic').clientWidth")
+    await pg.evaluate("S.gun5.h.forEach(h=>h.b-=h.n);yenile()")
+    for _ in range(5): await pg.click('[data-a=g5al]:not([disabled])')
+    h4=await pg.evaluate('CZ.hiz4'); await pg.click('[data-a=g5hep]'); assert await pg.evaluate('CZ.hiz4')==h4+600
+    p0=await pg.evaluate("O.gorevHazir().length"); assert p0>3; await pg.click('[data-a=galhep]'); assert await pg.evaluate("O.gorevHazir().filter(j=>!/milyar|Seviye/.test(K.GOREV[j].ad)).length")<=2
+    await pg.evaluate("S.gun5.no--;O.gun5Bak();yenile()"); await pg.click('[data-a=g5git]'); await pg.evaluate("kapat()")
+    # haritadaki evler: tuvaller silinse bile çizilir
+    await pg.evaluate("const a=O.arsa[S.ilk];H.sehirSec(0);H.k={x:a.x,y:a.y,s:3.2};H.kirli=true"); await pg.wait_for_timeout(900)
+    ev=lambda:pg.evaluate("(()=>{const r=H.dkR;return r.length===12&&r.every(x=>x instanceof HTMLImageElement&&x.complete&&x.naturalWidth>50)})()"); assert await ev()
+    renk=lambda:pg.evaluate("(()=>{const d=H.ob.getContext('2d').getImageData(0,0,H.ob.width,H.ob.height).data,s=new Set();for(let i=0;i<d.length;i+=404)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()"); n1=await renk(); assert n1>400,n1
+    await pg.evaluate("H.ob.width=H.ob.width;H.kirli=true"); await pg.wait_for_timeout(700); assert await renk()>n1*.8
     await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()===1&&CZ.bilet===5&&CZ.elit.satis")
     assert not er,er; print('ekran testi geçti'); await b.close()
 s=subprocess.Popen([sys.executable,'-m','http.server','8199'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
