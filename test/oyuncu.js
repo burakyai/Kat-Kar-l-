@@ -1,5 +1,5 @@
 // otomatik oyuncu: dengeyi ve kilitlenmeyi ölçer
-const K=require('../gorev.js'),H=require('./harita.js');
+const K=require('../olay.js'),H=require('./harita.js');
 function oyna(gun,ilce){const o=K.Oyun.yeni(H,'Test','#f60',ilce),s=o.s;let iz=[],eksi=0,kon=0;
  for(let g=0;g<gun;g++){o.adim(.5);o.adim(.5);o.olaylar.length=0;
   if(![s.para,s.borc,s.endeks,s.itibar,s.xp].every(Number.isFinite))throw Error('NaN '+g);

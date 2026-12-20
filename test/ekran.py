@@ -52,6 +52,13 @@ async def main():
     h4=await pg.evaluate('CZ.hiz4'); await pg.click('[data-a=g5hep]'); assert await pg.evaluate('CZ.hiz4')==h4+600
     p0=await pg.evaluate("O.gorevHazir().length"); assert p0>3; await pg.click('[data-a=galhep]'); assert await pg.evaluate("O.gorevHazir().filter(j=>!/milyar|Seviye/.test(K.GOREV[j].ad)).length")<=2
     await pg.evaluate("S.gun5.no--;O.gun5Bak();yenile()"); await pg.click('[data-a=g5git]'); await pg.evaluate("kapat()")
+    # bildirimler: kapalıyken hiçbir şey araya girmez, karar kartta bekler, hata yazısı yine görünür, ayar kalıcıdır
+    await pg.evaluate("kapat();$('dia').hidden=true;$('bil').textContent='';O.olaylar.length=0;S.olay=null"); await pg.click('#zil'); assert await pg.evaluate("$('ic').scrollWidth<=$('ic').clientWidth"); await pg.click('[data-a=bilhep]'); assert await pg.evaluate("bilHep()"); await pg.click('#kap')
+    await pg.evaluate("S.gun=Math.max(S.gun,900);S.sonOlay=S.gun;O.ekle('iyi','Deneme haberi');O.olaylar.push({tur:'seviye',metin:'x',ac:[]},{tur:'bitti',i:S.ilk,metin:'y'},{tur:'satis',n:1,f:5e6});S.olay={id:'futbol',i:null}"); await pg.wait_for_selector('#bek:not([hidden])'); await pg.wait_for_timeout(700); assert await pg.evaluate("$('dia').hidden&&!$('bil').children.length&&S.log[0].m==='Deneme haberi'")
+    await pg.click('#bek'); await pg.click('#dia [data-o="1"]'); await pg.click('#dia [data-t]'); await pg.wait_for_function("$('bek').hidden&&!S.olay")
+    await pg.evaluate("S.olay={id:'futbol',i:null};S.sonOlay=S.gun-21"); await pg.wait_for_function("!S.olay&&S.log[0].m.startsWith('Nuri Usta karar verdi')"); assert await pg.evaluate("$('dia').hidden")
+    await pg.evaluate("bildir('Kasada yeterli para yok','kotu')"); assert await pg.evaluate("$('bil').children.length===1")
+    await pg.evaluate("$('zil').click()"); assert 'Deneme haberi' in await pg.inner_text('.hbr'); await pg.click('[data-a=bilhep]'); await pg.click('#kap'); await pg.evaluate("O.olaylar.push({tur:'seviye',metin:'x',ac:[]})"); await pg.click('#dia [data-sus]'); assert await pg.evaluate("!bilAcik('p')&&bilAcik('y')&&bilAcik('k')&&$('dia').hidden"); await pg.evaluate("bilYaz('p',1)")
     # haritadaki evler: tuvaller silinse bile çizilir
     await pg.evaluate("const a=O.arsa[S.ilk];H.sehirSec(0);H.k={x:a.x,y:a.y,s:3.2};H.kirli=true"); await pg.wait_for_timeout(900)
     ev=lambda:pg.evaluate("(()=>{const r=H.dkR;return r.length===12&&r.every(x=>x instanceof HTMLImageElement&&x.complete&&x.naturalWidth>50)})()"); assert await ev()

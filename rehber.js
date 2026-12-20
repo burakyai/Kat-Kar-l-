@@ -19,4 +19,4 @@ function rehber() { if (!S || S.rehber == null) { if (rehEl) { rehEl.remove(); r
  const sc = !yan && r.h && r.h(), el = sc && document.querySelector(sc); if (!el || !el.getClientRects().length) { if (hlk) hlk.hidden = true; return; } const b = el.getBoundingClientRect(); if (!hlk) { hlk = document.createElement('div'); hlk.id = 'hlk'; document.body.append(hlk); } hlk.hidden = false; Object.assign(hlk.style, { left: b.left - 6 + 'px', top: b.top - 6 + 'px', width: b.width + 12 + 'px', height: b.height + 12 + 'px' }); }
 setInterval(rehber, 200);
 // açılışta: yeni oyunda anlatım, eski oyuncuya günün ödülü
-function acilis(yeni) { if (yeni) { S.rehber = 0; return; } if (S.rehber == null && S.ist.bitti > 0 && !O.gunlukDurum(CZ).alindi) setTimeout(() => { if (!ekran && $('dia').hidden) ac('oduller'); }, 3200); }
+function acilis(yeni) { if (yeni) { S.rehber = 0; return; } if (bilAcik('p') && S.rehber == null && S.ist.bitti > 0 && !O.gunlukDurum(CZ).alindi) setTimeout(() => { if (!ekran && $('dia').hidden) ac('oduller'); }, 3200); }

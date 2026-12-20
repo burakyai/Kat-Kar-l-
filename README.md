@@ -27,6 +27,8 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 | `sehir.js` | Trabzon, Antalya, Ankara, İzmir: açılma şartı, kuralı, ilçe fiyatları. Haritalar `sehir/` klasöründe. |
 | `rakip.js` | Rakip firmalar, satın alma, açık artırma, kamu ihaleleri. |
 | `donem.js` | Deprem, sigorta, günlük ödül, haftalık hedef, halka arz. |
+| `olay.js` | Olay havuzu ve aynı olayın hemen tekrar gelmesini önleyen seçici. |
+| `bildirim.js` | Bildirim ayarı, haber listesi, bekleyen karar kartı. |
 | `gorev.js`, `gorev-ekran.js` | Her gün yenilenen beş günlük iş (`GUN5`) ve şirket görevleri (`K.GOREV`, yenisi yalnızca sona eklenir). |
 | `donem-ekran.js`, `rehber.js` | Bu bölümlerin ekranları ve Nuri Usta'nın başlangıç anlatımı. |
 | `app/` | iPhone uygulaması: Capacitor kabuğu, App Store ödemesi, AdMob. |

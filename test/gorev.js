@@ -1,5 +1,5 @@
 // Günlük ve şirket görevleri doğru sayılıyor, yenileniyor ve bir kez ödeniyor mu
-const K=require('../gorev.js'),H=require('./harita.js'),A=require('assert'),oyna=require('./oyuncu.js'),gn=864e5,g0=new Date(2026,11,20,12).getTime();
+const K=require('../olay.js'),H=require('./harita.js'),A=require('assert'),oyna=require('./oyuncu.js'),gn=864e5,g0=new Date(2026,11,20,12).getTime();
 A(K.GOREV.length>=70);A.equal(new Set(K.GOREV.map(g=>g.ad)).size,K.GOREV.length);A(Object.keys(K.GUN5).length>=30);
 const say={};for(const gun of[0,60,300,900,2200]){for(let n=0;n<6;n++){const o=gun?oyna(gun,K.BASLANGIC[n%4]).o:K.Oyun.yeni(H,'T','#f60',K.BASLANGIC[n%4]),s=o.s,c=K.Cuzdan.yeni();
  for(let t=0;t<12;t++){const w=o.gun5Bak(g0+t*gn);A.equal(w.h.length,5);A.equal(new Set(w.h.map(h=>h.k)).size,5);w.h.forEach((h,j)=>{say[h.k]=1;A(h.n>0&&Number.isFinite(h.n)&&Number.isFinite(h.b),h.k);A.equal(o.gun5Iler(j),0);A(o.gun5Para(j)>=1e6);A(typeof o.gun5Ad(j)==='string'&&!/undefined|NaN/.test(o.gun5Ad(j)+o.gun5Yaz(j)));A(o.gun5Al(j))});A.equal(o.gun5Bak(g0+t*gn+36e5),w);A(o.gun5Hep(c))}

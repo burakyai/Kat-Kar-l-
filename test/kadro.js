@@ -1,5 +1,5 @@
 // yalnızca kadro çalışır: oyuncu sadece işe alır, merkezi büyütür, ilçe açar
-const K=require('../gorev.js'),H=require('./harita.js');
+const K=require('../olay.js'),H=require('./harita.js');
 function oyna(gun,il,kadrolu=true){const o=K.Oyun.yeni(H,'T','#f60',il),s=o.s;let eksi=0,kon=0,iz=[];
  o.teklif(s.ilk,40);o.basla(s.ilk,{tip:'apartman',temel:1,kalite:0,karma:K.ILCE[il][2]});s.proje[s.ilk].satis=true;s.pol.mod='kendi';
  for(let g=0;g<gun;g++){o.ilerle(1);o.olaylar.length=0;if(s.olay)o.olayCevap(0);while(o.gorevDurum()&&o.gorevDurum().tamam)o.gorevAl();
