@@ -66,7 +66,7 @@ class Oyun {
  // ——— zaman
  tarih() { const g=Math.floor(this.s.gun), yil=2027+Math.floor(g/360), ay=Math.floor(g%360/30); return {yil,ay,gun:g%30+1,ad:`${g%30+1} ${AY[ay]} ${yil}`,mevsim:ay<2||ay===11?'Kış':ay<5?'İlkbahar':ay<8?'Yaz':'Sonbahar'}; }
  xpGerek(l=this.s.lv) { return Math.round(100*Math.pow(1.33,l-1)); }
- xpVer(x) { const s=this.s; s.xp+=x; while (s.xp>=this.xpGerek()) { s.xp-=this.xpGerek(); s.lv++; const ac=[...Object.values(TIP).filter(t=>t.lv===s.lv).map(t=>t.ad),...this.ilce.filter(n=>ILCE[n]&&ILCE[n][1]===s.lv)]; this.ekle('seviye',`Seviye ${s.lv} oldun`,{ac}); } }
+ xpVer(x) { const s=this.s; s.xp+=x; while (s.xp>=this.xpGerek()) { s.xp-=this.xpGerek(); s.lv++; const ac=[...Object.values(TIP).filter(t=>t.lv===s.lv).map(t=>t.ad),...this.ilce.filter(n=>ILCE[n]&&ILCE[n][1]===s.lv&&(!this.ilceGorunur||this.ilceGorunur(n)))]; this.ekle('seviye',`Seviye ${s.lv} oldun`,{ac}); } }
  itibar(x) { this.s.itibar=sik(this.s.itibar+x,0,100); }
  // ——— fiyatlar
  m2Fiyat(a) { return ILCE[this.ilce[a.d]][0]*1120*a.konum; }
@@ -167,7 +167,7 @@ class Oyun {
   if (g%10===0) { s.egim=sik(s.egim+(Math.random()-.5)*.012+(1.02-s.endeks)*.015,-.02,.02); s.endeks=sik(s.endeks+s.egim,.8,1.3); s.kasa.push(Math.round(s.para/1e4)); if (s.kasa.length>60) s.kasa.shift(); }
   if (g%5===0) { for (const i in s.ilan) { const l=s.ilan[i]; if (l.t==='benim') continue; if (s.gun>l.bit) { if (l.t==='anlasma') { this.itibar(-4); this.ekle('kotu',`${this.arsa[i].mah}: başlamadığın için anlaşma düştü`); } if (Math.random()<.5) this.rakibeVer(i); else delete s.ilan[i]; } }
    for (const i in s.rakip) if (s.gun>s.rakip[i].b+s.rakip[i].s+700) delete s.rakip[i];
-   const ad=Object.keys(s.ilan).filter(i=>!s.ilan[i].ilk&&['sat','kat'].includes(s.ilan[i].t)&&+i!==this.bakilan); if (s.ist.bitti>0&&ad.length>3&&Math.random()<.055) { const i=ad[Math.floor(Math.random()*ad.length)]; this.rakibeVer(i); this.ekle('rakip',`${RAKIP[s.rakip[i].r].ad}, ${this.arsa[i].mah} arsasını kaptı`,{i:+i}); }
+   const ad=Object.keys(s.ilan).filter(i=>!s.ilan[i].ilk&&['sat','kat'].includes(s.ilan[i].t)&&+i!==this.bakilan); if (s.ist.bitti>0&&ad.length>3&&Math.random()<.055) { const i=ad[Math.floor(Math.random()*ad.length)]; this.rakibeVer(i); if (s.rakip[i]) this.ekle('rakip',`${this.rakipAd?this.rakipAd(s.rakip[i].r):RAKIP[s.rakip[i].r].ad}, ${this.arsa[i].mah} arsasını kaptı`,{i:+i}); }
    this.ilanDoldur(); }
   s.talep=s.talep.filter(t=>t.bit>g&&s.proje[t.i]&&this.bosDaire(s.proje[t.i])>=t.n);
   if (g%9===0&&s.talep.length<4&&Math.random()<.6) { const ps=Object.values(s.proje).filter(p=>ON_FIYAT[this.asama(p)]&&this.bosDaire(p)>0&&!s.talep.some(t=>t.i===p.i)); if (ps.length) { const p=ps[Math.floor(Math.random()*ps.length)]; s.talep.push({id:++s.sayac,i:p.i,kim:ALICI[Math.floor(Math.random()*ALICI.length)],n:1+Math.floor(Math.random()*Math.min(5,this.bosDaire(p),1+p.benim*.2)),c:+(1.06+Math.random()*.16).toFixed(2),bit:g+35+Math.floor(Math.random()*30)}); } }

@@ -8,7 +8,9 @@ async def main():
     b=await p.chromium.launch(args=['--no-sandbox']); c=await b.new_context(viewport={'width':393,'height':800},has_touch=True,locale='tr-TR',ignore_https_errors=True)
     pg=await c.new_page(); er=[]; pg.on('pageerror',lambda e:er.append(str(e)))
     await pg.goto('http://localhost:8199/index.html'); await pg.wait_for_function("document.getElementById('fbt').textContent=='Şirketi kur'",timeout=30000)
-    await pg.click('#fbt'); await pg.wait_for_timeout(3500); await pg.click('#gst'); await pg.click('[data-a=teklif]'); await pg.click('[data-k=temel][data-v="1"]'); await pg.click('[data-a=basla]')
+    await pg.click('#fbt'); await pg.wait_for_timeout(3500)
+    reh=lambda n:pg.wait_for_function(f"S.rehber==={n}&&document.getElementById('reh')&&!document.getElementById('reh').hidden")
+    await reh(0); await pg.click('#gst'); await reh(1); await pg.wait_for_selector('#hlk:not([hidden])'); await pg.click('[data-a=teklif]'); await reh(2); await pg.click('[data-k=temel][data-v="1"]'); await pg.click('[data-r=ok]'); await reh(3); await pg.click('[data-a=basla]'); await reh(4); await pg.click('[data-r=ok]'); await pg.evaluate("for(let q=0;q<90&&O.asama(S.proje[S.ilk])!=='temel';q++){O.ilerle(1);S.olay=null}O.olaylar.length=0"); await reh(5); await pg.evaluate("ac('arsa',S.ilk)"); await pg.click('[data-a=satis]'); await reh(6); await pg.click('#kap'); await pg.click('[data-n=sirket]'); await reh(7); await pg.click('[data-r=ok]'); await pg.wait_for_function("S.rehber===null&&!document.getElementById('reh')"); await pg.click('#kap')
     await pg.evaluate("O.ilerle(62);S.olay=null;S.sonOlay=1e9;O.olaylar.length=0;S.para=9e7;S.lv=5")
     assert await pg.evaluate("Object.keys(S.proje).length")==1
     tas=await pg.evaluate("""()=>{const r={};for(const k of ['genel','kadro','ofisler','reklam']){SEK=k;ac('sirket');r[k]=$('ic').scrollWidth-$('ic').clientWidth}for(const k of ['malzeme','santiyeler','ilanlar','gorev','ayar','kayit']){ac(k);r[k]=$('ic').scrollWidth-$('ic').clientWidth}ac('arsa',S.ilk);r.santiye=$('ic').scrollWidth-$('ic').clientWidth;return r}""")
@@ -30,6 +32,19 @@ async def main():
     await pg.click('[data-a=git2][data-v=mevduat]'); await pg.click('[data-k=mv][data-v="6"]'); await pg.click('[data-a=mac]'); assert await pg.evaluate("S.banka.mevduat[0].ay")==6
     await pg.click('[data-a=mboz]'); await pg.click('[data-a=mboz]'); assert await pg.evaluate("S.banka.mevduat.length")==0
     await pg.evaluate("ac('konutk')"); await pg.click('[data-a=konutac][data-v=marti]'); assert await pg.evaluate("S.banka.konut.b")=='marti'
+    # dönem: bütün yeni ekranlar, artırma, ihale, şehir, deprem, ödül, halka arz
+    await pg.evaluate("kapat();$('dia').hidden=true;S.para=4e9;S.lv=16;S.itibar=90;S.hiz=0;S.sonOlay=1e9;O.mezatAc(S.gun);O.ihaleAc(S.gun);O.olaylar.length=0")
+    tas=await pg.evaluate("()=>{const r={};for(const k of ['rakipler','ihaleler','sehirler','deprem','oduller','borsa']){ac(k);r[k]=$('ic').scrollWidth-$('ic').clientWidth}ac('ihale',S.ihale[0].id);r.ihale=$('ic').scrollWidth-$('ic').clientWidth;return r}"); assert all(v<=0 for v in tas.values()),tas
+    await pg.click('[data-a=ihalever]'); await pg.wait_for_selector('#dia .sirl'); await pg.click('#dia [data-t]')
+    await pg.evaluate("window.mi=+Object.keys(S.ilan).find(i=>S.ilan[i].t==='mezat');ac('arsa',mi)")
+    for _ in range(60):
+      if await pg.evaluate("tut.son===2"): break
+      await pg.click('[data-a=mezat]:not([disabled])',timeout=8000); await pg.wait_for_function("!tut.bek",timeout=9000)
+    assert await pg.evaluate("S.ilan[mi].t")=='benim'; await pg.click('[data-a=mzplan]'); await pg.wait_for_selector('[data-a=basla]')
+    await pg.evaluate("ac('sehirler')"); await pg.click('[data-a=sehir][data-v="4"]'); await pg.wait_for_selector('#dia [data-t]'); await pg.click('#dia [data-t]'); assert await pg.evaluate("H.sh===4&&S.sehir.includes(4)")
+    await pg.wait_for_timeout(2000); await pg.evaluate("H.sehirSec(0);ac('oduller')"); await pg.click('[data-a=gunluk]'); assert await pg.evaluate("O.gunlukDurum(CZ).alindi")
+    await pg.evaluate("ac('borsa')"); await pg.click('[data-a=arz]'); await pg.click('[data-a=arz]'); await pg.click('#dia [data-t]'); assert await pg.evaluate("!!S.borsa")
+    await pg.evaluate("S.proje[S.ilk].guvenli=false;S.proje[S.ilk].ai=99;S.proje[S.ilk].kusur=1;O.depremOl(S.gun,0,6.9)"); await pg.click('#dia [data-g="1"]'); await pg.click('[data-a=onar]'); assert await pg.evaluate("!S.proje[S.ilk].hasar")
     await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()===1&&CZ.bilet===5&&CZ.elit.satis")
     assert not er,er; print('ekran testi geçti'); await b.close()
 s=subprocess.Popen([sys.executable,'-m','http.server','8199'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)

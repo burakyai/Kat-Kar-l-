@@ -1,0 +1,7 @@
+{
+  "appId": "com.burakyoruk.katkarsiligi",
+  "appName": "Kat Karşılığı",
+  "webDir": "www",
+  "backgroundColor": "#163F98",
+  "ios": { "contentInset": "never", "backgroundColor": "#163F98", "allowsLinkPreview": false, "scrollEnabled": false }
+}

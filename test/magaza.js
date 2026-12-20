@@ -1,5 +1,5 @@
 // Satın alınanların ve hızlandırmanın hesabı doğru mu
-const K=require('../magaza.js'),H=require('../harita.json'),A=require('assert'),C=K.Cuzdan;
+const K=require('../donem.js'),H=require('./harita.js'),A=require('assert'),C=K.Cuzdan;
 const yeni=()=>{const o=K.Oyun.yeni(H,'T','#f60','Esenyurt');o.teklif(o.s.ilk,40);o.basla(o.s.ilk,{tip:'apartman',temel:1,kalite:1,karma:1});o.s.sonOlay=1e9;return o};
 let c=C.yeni();
 // hız hakkı yalnızca kullanırken azalır

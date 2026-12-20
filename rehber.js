@@ -1,0 +1,22 @@
+// REHBER — Nuri Usta yeni oyuncuya ilk binasını baştan sona gösterir. Yalnızca yeni oyunlarda çalışır, istenirse geçilir.
+const REHBER = [
+ { m: () => 'Hoş geldin patron. Ben Nuri Usta. İlk arsan hazır: Hacer Teyze yerini kat karşılığı veriyor. Etiketine dokun.', h: () => '#gst', bit: () => ekran && ekran.ad === 'arsa' },
+ { m: () => 'Kat karşılığı demek, arsaya para ödemezsin, dairelerin bir kısmını ona verirsin. Pay uygun, teklifi yap.', h: () => '[data-a=teklif]', ust: 1, ek: () => ekran && ekran.ad === 'arsa', ac: () => ac('arsa', S.ilk), bit: () => S.ist.alinan > 0 },
+ { m: () => `Zemin: ${K.ZEMIN[O.arsa[S.ilk].zemin].ad.toLocaleLowerCase('tr')}. Temeli zemine uydur, yoksa depremde başın ağrır. Altında uyarı yoksa doğru seçtin.`, h: () => '[data-k=temel][aria-pressed=true]', ust: 1, ek: () => ekran && ekran.ad === 'arsa', ac: () => ac('arsa', S.ilk), tamam: 'Anladım' },
+ { m: () => 'Beklenen kâr yeşilse iş tamamdır. Hadi kazmayı vuralım.', h: () => '[data-a=basla]', ust: 1, ek: () => ekran && ekran.ad === 'arsa', ac: () => ac('arsa', S.ilk), bit: () => Object.keys(S.proje).length > 0 },
+ { m: () => 'Ekip sahada. Bir oyun günü 3 saniye sürer, kalan süre etiketin üstünde yazar. Hızlandırma hakkın da var, şu düğmede.', h: () => '#hiz', ek: () => !ekran, ac: kapat, tamam: 'Güzel' },
+ { m: () => 'Temel atılıyor. Artık topraktan satabiliriz: alıcı erken öder, biz o parayla binayı çıkarız. Şantiyeye dokunup satışı aç.', h: () => ekran ? '[data-a=satis]' : null, ust: () => !!ekran, sart: () => Object.values(S.proje).some(p => p.ai >= p.as.indexOf('temel')), ac: () => ac('arsa', S.ilk), bit: () => Object.values(S.proje).some(p => p.satis) || S.ist.satilan > 0 },
+ { m: () => 'Para girmeye başladı. Şirket ekranında kadro, banka, ihaleler, rakipler, hepsi orada. Bir göz at.', h: () => '[data-n=sirket]', bit: () => ekran && ekran.ad === 'sirket' },
+ { m: () => 'Gerisi sende patron. Sol üstteki görevleri takip et, her biri para getirir. Bu da benden sana.', tamam: 'Eyvallah', odul: 1e6 }];
+let rehEl = null, rehK = '', hlk = null;
+function rehBitir() { S.rehber = null; if (rehEl) rehEl.remove(); if (hlk) hlk.remove(); rehEl = hlk = null; rehK = ''; kaydet(); }
+function rehIleri() { const r = REHBER[S.rehber]; if (r.odul) { S.para += r.odul; bildir('+' + tl(r.odul), 'iyi'); ses(2); } S.rehber++; if (S.rehber >= REHBER.length) rehBitir(); else { rehK = ''; kaydet(); } }
+function rehber() { if (!S || S.rehber == null) { if (rehEl) { rehEl.remove(); rehEl = null; } if (hlk) { hlk.remove(); hlk = null; } return; } let r = REHBER[S.rehber]; while (r && r.bit && r.bit()) { rehIleri(); if (S.rehber == null) return; r = REHBER[S.rehber]; }
+ const gizli = !$('dia').hidden || reklamda || (r.sart && !r.sart()) || (ekran && r.h && !r.ek && S.rehber !== 5 && S.rehber !== 6); if (gizli) { if (rehEl) rehEl.hidden = true; if (hlk) hlk.hidden = true; return; }
+ const yan = r.ek && !r.ek(), k = S.rehber + '.' + !!yan; if (!rehEl) { rehEl = document.createElement('aside'); rehEl.id = 'reh'; document.body.append(rehEl); rehEl.onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; if (b.dataset.r === 'gec') rehBitir(); else if (b.dataset.r === 'ac') REHBER[S.rehber].ac(); else rehIleri(); rehber(); }; }
+ rehEl.hidden = false; if (rehK !== k) { rehK = k; rehEl.innerHTML = portre('usta') + `<div><p>${r.m()}</p><div>${yan ? '<button class="mavi" data-r="ac">Devam et</button>' : r.tamam ? `<button class="ana" data-r="ok">${r.tamam}</button>` : ''}<button class="gec" data-r="gec">Anlatımı geç</button></div></div>`; const h0 = r.h && document.querySelector(r.h()); if (h0 && !yan && ekran) h0.scrollIntoView({ block: 'center' }); }
+ rehEl.classList.toggle('ust', !yan && !!(typeof r.ust === 'function' ? r.ust() : r.ust));
+ const sc = !yan && r.h && r.h(), el = sc && document.querySelector(sc); if (!el || !el.getClientRects().length) { if (hlk) hlk.hidden = true; return; } const b = el.getBoundingClientRect(); if (!hlk) { hlk = document.createElement('div'); hlk.id = 'hlk'; document.body.append(hlk); } hlk.hidden = false; Object.assign(hlk.style, { left: b.left - 6 + 'px', top: b.top - 6 + 'px', width: b.width + 12 + 'px', height: b.height + 12 + 'px' }); }
+setInterval(rehber, 200);
+// açılışta: yeni oyunda anlatım, eski oyuncuya günün ödülü
+function acilis(yeni) { if (yeni) { S.rehber = 0; return; } if (S.rehber == null && S.ist.bitti > 0 && !O.gunlukDurum(CZ).alindi) setTimeout(() => { if (!ekran && $('dia').hidden) ac('oduller'); }, 3200); }

@@ -24,6 +24,11 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 | `kadro.js` | Çalışanlar, merkez ve satış ofisleri, reklam. Motorun üstüne eklenir. |
 | `banka.js` | Bankalar, kredi notu, taksitli kredi, proje kredisi, ipotek, haciz, vadeli hesap, konut kredisi anlaşması. |
 | `banka-ekran.js` | Banka ekranları ve düğmeleri. |
+| `sehir.js` | Trabzon, Antalya, Ankara, İzmir: açılma şartı, kuralı, ilçe fiyatları. Haritalar `sehir/` klasöründe. |
+| `rakip.js` | Rakip firmalar, satın alma, açık artırma, kamu ihaleleri. |
+| `donem.js` | Deprem, sigorta, günlük ödül, haftalık hedef, halka arz. |
+| `donem-ekran.js`, `rehber.js` | Bu bölümlerin ekranları ve Nuri Usta'nın başlangıç anlatımı. |
+| `app/` | iPhone uygulaması: Capacitor kabuğu, App Store ödemesi, AdMob. |
 | `magaza.js` | Hız, bitirme bileti, elit kadro ve reklam kuralları. Ürünler ve önerilen fiyatlar `URUN` listesinde. |
 | `odeme.js` | Ödeme ve reklam köprüsü. App Store kabuğu bağlanana kadar deneme modunda çalışır. |
 | `harita.js` | Harita çizimi, dokunma, mahalle ve ara sokak düzeni. |
@@ -39,6 +44,7 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 
 ```
 npm test                 # otomatik oyuncular binlerce gün oynar: denge, tutarlılık, eski kayıt uyumu
+python3 test/kabuk.py    # iPhone kabuğu: sahte App Store ve reklamla (önce app içinde npm install, npm run build)
 python3 test/ekran.py    # gerçek tarayıcıda oynar, bütün ekranları ve kaydı dener (Playwright gerekir)
 ```
 
@@ -79,3 +85,23 @@ Kaydın biçimi değişirse `kadro.js` içindeki `tamamla()` eski kayıtları y�
 Harita verisi © OpenStreetMap katkıcıları, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). `harita.json` bu veriden türetilmiştir ve aynı lisansla sunulur. Veriler şu derlemelerden alındı: [istanbul-districts-geojson](https://github.com/ozanyerli/istanbul-districts-geojson), [istanbul-geojson](https://github.com/sahircansurmeli/istanbul-geojson), [istanbul-major-roads-geojson](https://github.com/FTKomiro/istanbul-major-roads-geojson).
 
 Arsalar gerçek parselleri göstermez. Haritadaki evler, fiyatlar, kişiler ve firmalar kurgudur.
+
+## iPhone uygulaması
+
+`.github/workflows/ios.yml` oyunu GitHub'ın Mac sunucusunda derler. Kod her gönderildiğinde yalnızca derlemenin sağlam olduğuna bakar. TestFlight için:
+
+1. App Store Connect'te `com.burakyoruk.katkarsiligi` kimliğiyle yeni uygulama aç.
+2. Depo ayarlarında Secrets bölümüne `APPSTORE_API_KEY`, `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPLE_TEAM_ID` ekle.
+3. Uygulama içi satın alımları `com.burakyoruk.katkarsiligi.` + küçük harfli ürün adıyla aç (`bilet5`, `hizk`, `elit_arsa` gibi). `tur: 'kalici'` olanlar Non-Consumable, `tuketim` olanlar Consumable.
+4. Actions sekmesinden "iPhone uygulaması" işini elle başlat.
+
+Reklamlar Google'ın deneme kimlikleriyle çalışır. AdMob hesabı açılınca `app/kabuk.js` içindeki `REKLAM` ve `app/ios-customize.py` içindeki `ADMOB_UYGULAMA` değişmeli, `deneme: false` yapılmalı.
+
+## Yeni şehirlerin veri kaynakları
+
+- Yollar: © OpenStreetMap katkıcıları, ODbL (rangehop-veri deposunun yol ağı yayını)
+- İlçe sınırları: HDX/OCHA COD-AB Türkiye, CC BY-IGO
+- Ankara mahalle sınırları: Şeffaf Ankara, CC BY 4.0
+- İzmir, Antalya ve Trabzon'da mahalle sınırı yoktur, semt adları yaklaşık noktalardır. Kurulum: `arac/sehir_kur.py`
+
+Yeni şehir `SEHIR` listesinin yalnızca sonuna eklenir. Araya eklenirse eski kayıtlardaki arsa numaraları kayar.

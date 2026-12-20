@@ -1,0 +1,19 @@
+{
+  "name": "kat-karsiligi-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kat Karşılığı'nın iPhone uygulaması (Capacitor kabuğu)",
+  "scripts": { "build": "node build.mjs", "sync": "npm run build && npx cap sync ios" },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.0.0",
+    "@capacitor/core": "^8.6.0",
+    "@capacitor/ios": "^8.6.0",
+    "@capacitor/preferences": "^8.0.0",
+    "@capgo/native-purchases": "^8.11.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.0",
+    "@fontsource/barlow": "^5.2.0",
+    "@fontsource/barlow-condensed": "^5.2.0"
+  }
+}
