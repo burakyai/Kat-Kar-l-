@@ -9,7 +9,13 @@ SAYFA={'kisi2':(3,2,['kisi_'+x for x in 'memur muhtar fenomen mimar yatirimci te
 'simgeler1':(4,3,['ikon_'+x for x in 'cimento demir tugla ince kazi kaba para anahtar kaya orta gevsek yildiz'.split()],160),
 'simgeler2':(4,2,['ikon_'+x for x in 'harita santiye arsa malzeme sirket gorev kilit ayar'.split()],160),
 'kisiler':(3,2,['kisi_'+x for x in 'usta denetci komsu satici sahip rakip'.split()],360),
-'asamalar':(4,2,['saha_'+x for x in 'eski cukur temel kaba1 kaba2 ince agac malzeme'.split()],440),'taban':(3,2,['taban_'+x for x in 'bos santiye bahce eski cim otopark'.split()],460),'dekor':(4,3,['dekor_'+x for x in 'ev sari pembe bakkal cami park cay okul agac servi araba taksi'.split()],300),'manzara':(1,1,['manzara'],1200),'kapak':(1,1,['kapak'],1200),'uygulama':(1,1,['uygulama'],1024)}
+'asamalar':(4,2,['saha_'+x for x in 'eski cukur temel kaba1 kaba2 ince agac malzeme'.split()],440),'taban':(3,2,['taban_'+x for x in 'bos santiye bahce eski cim otopark'.split()],460),'dekor':(4,3,['dekor_'+x for x in 'ev sari pembe bakkal cami park cay okul agac servi araba taksi'.split()],300),'manzara':(1,1,['manzara'],1200),'kapak':(1,1,['kapak'],1200),'uygulama':(1,1,['uygulama'],1024),
+'avm':(3,2,['bina_avm_k','bina_avm_s','bina_avm_d','bina_avm_r','ikon_a_guv','ikon_m_avm'],520),
+'logo1':(4,3,['logo_'+x for x in 'kozde pidemiz burgerhan nene tavuk wok pizza simit fincan karamel kutup pirlanta'.split()],200),
+'logo2':(4,3,['logo_'+x for x in 'dantel zarif kentli lale beyefendi nehir pamuk ruzgar kampus adim taban topuk'.split()],200),
+'logo3':(4,3,['logo_'+x for x in 'patika huma deri atak ritim zirve maraton sarj parfum gul minik ada'.split()],200),
+'logo4':(4,3,['logo_'+x for x in 'voltaj bereket yildiz carsi kalkan nobet demirkapi sahingoz celikhan kayaoglu toprak ustayapi'.split()],200),
+'logo5':(3,3,['logo_'+x for x in 'eczane kuafor optik kuru doviz tamir kirtasiye cicek adim'.split()],200)}
 def saydam(im):
     a=np.array(im.convert('RGBA'))
     if (a[...,3]<20).mean()>.08: return a
@@ -31,7 +37,7 @@ def kes(yol,ad,hedef='img'):
         uz=N.distance_transform_edt(tum); et=watershed(-uz,cek,mask=tum); hucre={k:[k+1] for k in range(s*r) if (et==k+1).any()}
         for k,x in enumerate(l):
             assert k in hucre,f'{x} bulunamadı'; m=np.isin(et,hucre[k]); q=a.copy(); q[~m,3]=0; i=Image.fromarray(q); i=i.crop(i.getchannel('A').getbbox()); i.thumbnail((b,b),Image.LANCZOS)
-            if x.startswith('ikon_'): k2=Image.new('RGBA',(b,b)); k2.paste(i,((b-i.width)//2,(b-i.height)//2)); i=k2
+            if x.startswith(('ikon_','logo_')): k2=Image.new('RGBA',(b,b)); k2.paste(i,((b-i.width)//2,(b-i.height)//2)); i=k2
             i.save(f'{hedef}/{x}.webp',quality=88,method=6)
         l=[x+'.webp' for x in l]
     p=f'{hedef}/liste.json'; v=json.load(open(p)) if os.path.exists(p) else []; json.dump(sorted(x for x in set(v)|set(l) if not x.startswith('uygulama')),open(p,'w')); return l

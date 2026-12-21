@@ -43,7 +43,7 @@ const RENK = { apartman:['#E7C9A0','#C99A68','#A6543C'], butik:['#DDE3EA','#A9B5
 // haritadaki bina: arsa dikdörtgeninden yükselen blok
 const ASAMA_GORSEL = p => { const k = p.ai >= p.as.length ? 'bitti' : p.as[p.ai]; return { yikim: 'saha_eski', ruhsat: 'saha_malzeme', hafriyat: 'saha_cukur', temel: 'saha_temel', kaba: p.p < .45 ? 'saha_kaba1' : 'saha_kaba2', ince: 'saha_ince', iskan: 'saha_ince', bitti: 'bina_' + p.tip }[k]; };
 // Haritadaki arsa: önce eşkenar dörtgen taban, sonra tam ortasına bina. T: tabanın ekrandaki genişliği. Çizimin yüksekliğini döndürür.
-const TABAN_EN = { saha_cukur: .8, saha_temel: .74, saha_kaba1: .58, saha_kaba2: .53, saha_ince: .53, saha_eski: .52, bina_apartman: .54, bina_butik: .54, bina_site: 1, bina_ofis: .54, bina_rezidans: .4, bina_karma: .86 };
+const TABAN_EN = { saha_cukur: .8, saha_temel: .74, saha_kaba1: .58, saha_kaba2: .53, saha_ince: .53, saha_eski: .52, bina_apartman: .54, bina_butik: .54, bina_site: 1, bina_ofis: .54, bina_rezidans: .4, bina_karma: .86, bina_avm_k: .84, bina_avm_s: .86, bina_avm_d: 1.02, bina_avm_r: .8 };
 function tabanKoy(c, ad, x, y, T) { const im = GORSEL['taban_' + ad]; if (!im) return 0; const h = T * im.height / im.width; c.drawImage(im, x - T / 2, y + T * .315 - h, T, h); return T * .3; }
 // Kazı çukuru yere gömülü çizilir: görselin yalnızca ağız kısmı, şantiye bariyerlerinin içindeki toprağa kırpılarak konur.
 // AGIZ: görseldeki ağzın köşeleri (üst, sağ, alt, sol), görselin kendi pikseliyle.

@@ -59,12 +59,32 @@ async def main():
     await pg.evaluate("S.olay={id:'futbol',i:null};S.sonOlay=S.gun-21"); await pg.wait_for_function("!S.olay&&S.log[0].m.startsWith('Nuri Usta karar verdi')"); assert await pg.evaluate("$('dia').hidden")
     await pg.evaluate("bildir('Kasada yeterli para yok','kotu')"); assert await pg.evaluate("$('bil').children.length===1")
     await pg.evaluate("$('zil').click()"); assert 'Deneme haberi' in await pg.inner_text('.hbr'); await pg.click('[data-a=bilhep]'); await pg.click('#kap'); await pg.evaluate("O.olaylar.push({tur:'seviye',metin:'x',ac:[]})"); await pg.click('#dia [data-sus]'); assert await pg.evaluate("!bilAcik('p')&&bilAcik('y')&&bilAcik('k')&&$('dia').hidden"); await pg.evaluate("bilYaz('p',1)")
+    # AVM paketi: paketi al, Şehir AVM'si kur, malzeme ihalesi, kroki, kiralama, doldurma, güvenlik, satış
+    await pg.evaluate("kapat();$('dia').hidden=true;O.olaylar.length=0;S.olay=null;S.sonOlay=1e9;S.lv=16;S.para=5e10;S.ekip={kazi:9,kaba:9,ince:9};S.oto=1;H.sehirSec(0);for(const d of O.ilce.map((n,d)=>d).filter(d=>O.sh(d)===0&&K.ILCE[O.ilce[d]]))if(!S.acik.includes(d))S.acik.push(d);window.ai=O.arsa.filter(a=>a.m2>=4600&&O.sh(a.d)===0&&!S.proje[a.i]&&!S.ofisA[a.i]&&!S.rakip[a.i])[0].i;S.ilan[ai]={t:'benim',maliyet:0,bit:1e9};ac('arsa',ai)")
+    await pg.click('[data-k=tip][data-v=avm_s]'); await pg.wait_for_selector('.avp'); await pg.click('[data-a=al][data-v=avmP]'); await pg.click('[data-z="1"]'); await pg.wait_for_function("CZ.avm&&!document.querySelector('.avp')")
+    await pg.click('[data-a=basla]'); await pg.wait_for_function("S.proje[ai]&&S.proje[ai].dk.length>20"); await pg.evaluate("$('dia').hidden=true;ac('arsa',ai)")
+    await pg.click('[data-a=mihac]'); await pg.evaluate("O.ilerle(6);yenile()"); await pg.click('[data-a=mihsec][data-v="0"]'); assert await pg.evaluate("!!S.proje[ai].ted")
+    await pg.evaluate("const p=S.proje[ai];let n=0;while(O.asama(p)!=='bitti'&&n++<3000){S.para=5e10;S.olay=null;O.ilerle(3)}O.olaylar.length=0;$('dia').hidden=true;ac('arsa',ai)")
+    await pg.wait_for_selector('.krk'); assert await pg.evaluate("document.querySelectorAll('.krk .dk').length===S.proje[ai].dk.filter(d=>d.k===0).length")
+    j=await pg.evaluate("S.proje[ai].dk.findIndex(d=>d.k===0&&d.t==='n'&&d.d===0)"); await pg.click(f'.krk [data-a=dukkan][data-v="{j}"]'); await pg.wait_for_selector('[data-a=kirala]')
+    tas=await pg.evaluate("$('ic').scrollWidth-$('ic').clientWidth"); assert tas<=0,tas
+    await pg.click('[data-a=kirala]'); await pg.wait_for_selector('.krk'); assert await pg.evaluate(f"S.proje[ai].dk[{j}].d===1")
+    await pg.click('[data-a=avk][data-v="2"]'); assert await pg.evaluate("document.querySelectorAll('.krk .dk').length===S.proje[ai].dk.filter(d=>d.k===2).length")
+    await pg.click('[data-a=avmdoldur]'); assert await pg.evaluate("O.avmDoluluk(S.proje[ai])>.6")
+    assert await pg.evaluate("(()=>{const k=document.querySelector('.krk').getBoundingClientRect(),l=document.querySelector('.krkk+.leg').getBoundingClientRect();return k.bottom<=l.top})()")
+    await pg.wait_for_function("SAHNE.b_avm_s&&SAHNE.b_avm_s.hazir")
+    await pg.screenshot(path='/tmp/avm_kroki.png',full_page=False); await pg.evaluate("$('ic').scrollTop=0"); await pg.wait_for_timeout(400); await pg.screenshot(path='/tmp/avm_ust.png')
+    await pg.click('[data-a=avmguv]'); tas=await pg.evaluate("$('ic').scrollWidth-$('ic').clientWidth"); assert tas<=0,tas; await pg.click('[data-a=guv][data-v="2"]'); assert await pg.evaluate("S.proje[ai].guv===2")
+    await pg.click('[data-a=avmdon]'); await pg.click('[data-a=avk][data-v="0"]'); await pg.click(f'.krk [data-a=dukkan][data-v="{j}"]'); await pg.click('[data-a=dsat]'); await pg.click('[data-a=dsat]'); assert await pg.evaluate(f"S.proje[ai].dk[{j}].d===2")
+    await pg.click('[data-a=avmdon]'); tas=await pg.evaluate("$('ic').scrollWidth-$('ic').clientWidth"); assert tas<=0,tas
+    await pg.evaluate("ac('magaza')"); assert await pg.evaluate("document.querySelector('[data-a=al][data-v=avmP]').textContent.length>0")
+    await pg.evaluate("kapat();const a=O.arsa[ai];H.k={x:a.x,y:a.y,s:1.4};H.kirli=true"); await pg.wait_for_timeout(900); await pg.screenshot(path='/tmp/avm_harita.png')
     # haritadaki evler: tuvaller silinse bile çizilir
     await pg.evaluate("const a=O.arsa[S.ilk];H.sehirSec(0);H.k={x:a.x,y:a.y,s:3.2};H.kirli=true"); await pg.wait_for_timeout(900)
     ev=lambda:pg.evaluate("(()=>{const r=H.dkR;return r.length===12&&r.every(x=>x instanceof HTMLImageElement&&x.complete&&x.naturalWidth>50)})()"); assert await ev()
     renk=lambda:pg.evaluate("(()=>{const d=H.ob.getContext('2d').getImageData(0,0,H.ob.width,H.ob.height).data,s=new Set();for(let i=0;i<d.length;i+=404)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()"); n1=await renk(); assert n1>400,n1
     await pg.evaluate("H.ob.width=H.ob.width;H.kirli=true"); await pg.wait_for_timeout(700); assert await renk()>n1*.8
-    await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()===1&&CZ.bilet===5&&CZ.elit.satis")
+    await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()===1&&CZ.bilet===5&&CZ.elit.satis&&CZ.avm&&Object.values(S.proje).some(p=>p.dk&&p.dk.some(d=>d.d===1))")
     assert not er,er; print('ekran testi geçti'); await b.close()
 s=subprocess.Popen([sys.executable,'-m','http.server','8199'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 try: asyncio.run(main())

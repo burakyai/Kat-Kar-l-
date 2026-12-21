@@ -152,11 +152,11 @@ class Oyun {
    if (s.para<0) { p.bekle='para'; continue; }
    const gun=this.sure(k,p.alan,p.kat), hiz=(this.hizCarpan?this.hizCarpan():1)*(A.e?1+s.ekipLv[A.e]*.12:1)*(kis&&(k==='temel'||k==='kaba')?.75:1); let o=Math.min(dt*hiz/gun,1-p.p);
    const car=k==='temel'?TEMEL[p.temel].m:1; let eksik=null;
-   for (const m in A.m) { const ger=A.m[m]*p.alan*(m==='ince'?KALITE[p.kalite].m:car)*o; if (s.depo[m]+1e-9<ger) { if (s.oto) { const al=ger-s.depo[m], b=al*this.malzFiyat(m)*1.12; s.para-=b; p.harcanan+=b; s.depo[m]+=al; } else eksik=m; } }
+   if (!p.ted) for (const m in A.m) { const ger=A.m[m]*p.alan*(m==='ince'?KALITE[p.kalite].m:car)*o; if (s.depo[m]+1e-9<ger) { if (s.oto) { const al=ger-s.depo[m], b=al*this.malzFiyat(m)*1.12; s.para-=b; p.harcanan+=b; s.depo[m]+=al; } else eksik=m; } }
    if (eksik) { p.bekle='malzeme'; p.eksik=eksik; continue; }
-   for (const m in A.m) { const ger=A.m[m]*p.alan*(m==='ince'?KALITE[p.kalite].m:car)*o; s.depo[m]=Math.max(0,s.depo[m]-ger); p.harcanan+=s.oto?0:ger*MALZ[m].p; }
+   for (const m in A.m) { const ger=A.m[m]*p.alan*(m==='ince'?KALITE[p.kalite].m:car)*o; if (p.ted) { const b=ger*this.malzFiyat(m)*(1-p.ted.ind); s.para-=b; p.harcanan+=b; continue; } s.depo[m]=Math.max(0,s.depo[m]-ger); p.harcanan+=s.oto?0:ger*MALZ[m].p; }
    const is=A.i*p.alan*car*o*(this.giderCarpan?this.giderCarpan():1); s.para-=is; p.harcanan+=is; p.p+=o;
-   if (p.p>=.99999) { p.p=0; p.ai++; p.ekip=null; const y=this.asama(p); if (y==='bitti') this.bitir(p); else if (y==='temel'&&!p.satis) this.ekle('bilgi',`${this.arsa[i].mah}: topraktan satış açılabilir`,{i:+i}); }
+   if (p.p>=.99999) { p.p=0; p.ai++; p.ekip=null; const y=this.asama(p); if (y==='bitti') this.bitir(p); else if (y==='temel'&&!p.satis&&p.benim>0) this.ekle('bilgi',`${this.arsa[i].mah}: topraktan satış açılabilir`,{i:+i}); }
   }
   for (const i in s.proje) { const p=s.proje[i]; if (p.satis&&this.bosDaire(p)>0) { p.birikim+=this.satisHizi(p)*dt*(.5+Math.random()); if (p.birikim>=1) { const n=Math.floor(p.birikim); p.birikim-=n; const f=this.sat(p,n); if (f) this.olaylar.push({tur:'satis',i:+i,n,f}); if (!this.bosDaire(p)) this.ekle('iyi',`${this.arsa[i].mah}: bütün dairelerin satıldı`,{i:+i}); } } }
   const g1=Math.floor(s.gun); for (let g=g0+1;g<=g1;g++) this.gunluk(g);

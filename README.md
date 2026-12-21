@@ -28,6 +28,7 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 | `rakip.js` | Rakip firmalar, satın alma, açık artırma, kamu ihaleleri. |
 | `donem.js` | Deprem, sigorta, günlük ödül, haftalık hedef, halka arz. |
 | `olay.js` | Olay havuzu ve aynı olayın hemen tekrar gelmesini önleyen seçici. |
+| `avm.js`, `avm-ekran.js` | AVM paketi: dört AVM tipi (rezidanslısı dahil), kat kat kroki, 40 uydurma marka ve 8 esnaf kiracısı, dükkân kiralama ve satışı, güvenlik firmaları, büyük projelerde malzeme ihalesi. |
 | `bildirim.js` | Bildirim ayarı, haber listesi, bekleyen karar kartı. |
 | `gorev.js`, `gorev-ekran.js` | Her gün yenilenen beş günlük iş (`GUN5`) ve şirket görevleri (`K.GOREV`, yenisi yalnızca sona eklenir). |
 | `donem-ekran.js`, `rehber.js` | Bu bölümlerin ekranları ve Nuri Usta'nın başlangıç anlatımı. |
@@ -46,7 +47,7 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 ## Testler
 
 ```
-npm test                 # otomatik oyuncular binlerce gün oynar: denge, tutarlılık, eski kayıt uyumu
+npm test                 # otomatik oyuncular ve AVM testi binlerce gün oynar: denge, tutarlılık, eski kayıt uyumu
 python3 test/kabuk.py    # iPhone kabuğu: sahte App Store ve reklamla (önce app içinde npm install, npm run build)
 python3 test/ekran.py    # gerçek tarayıcıda oynar, bütün ekranları ve kaydı dener (Playwright gerekir)
 ```
@@ -60,12 +61,13 @@ python3 test/ekran.py    # gerçek tarayıcıda oynar, bütün ekranları ve kay
 - Olaylar ve görevler: `OLAY` ve `GOREV`. Seçimlerin sonucu oyuncuya önceden gösterilmez.
 - Banka şartları, kredi türleri ve vadeli hesap oranları: `banka.js` başındaki `BANKA`, `KREDI`, `VADE`
 - Çalışan, ofis ve reklam: `kadro.js` başındaki `ROL`, `OZ`, `MERKEZ`, `REKLAM`
+- AVM tipleri, markalar, güvenlik firmaları, tedarikçiler: `avm.js` başındaki `AVM`, `MARKA`, `GUV`, `TED`. Logo dosyaları `img/logo_<anahtar>.webp`; logosu olmayan marka renkli baş harfle çizilir.
 
 ## Mağaza ve reklam
 
 Şu an **deneme modunda**: para çekilmez, reklam yerine deneme ekranı çıkar. Gerçek satış için iOS kabuğu `window.KKYerel` nesnesini tanımlar. Beklenen işlevler `odeme.js` başında yazılı: `satinAl`, `geriYukle`, `fiyatlar`, `odulluReklam`, `araReklam`.
 
-- Ürün kimlikleri `magaza.js` içindeki `URUN` anahtarlarıdır (`hizK`, `bilet5`, `elit` gibi). App Store Connect'te aynı adlarla açılmalı.
+- Ürün kimlikleri `magaza.js` içindeki `URUN` anahtarlarıdır (`hizK`, `bilet5`, `elit`, `avmP` gibi). App Store Connect'te aynı adlarla açılmalı.
 - `kalici` olanlar tüketilmeyen, `tuketim` olanlar tüketilen ürün olarak tanımlanır.
 - Satın alınanlar oyun kaydından ayrı, cüzdanda durur. Yeni oyun ya da eski kayıt açmak onları silmez ve çoğaltmaz.
 - Oyun hızı: 1× hızda bir gün `GUN_SN` (3) saniye.
@@ -108,3 +110,13 @@ Reklamlar Google'ın deneme kimlikleriyle çalışır. AdMob hesabı açılınca
 - İzmir, Antalya ve Trabzon'da mahalle sınırı yoktur, semt adları yaklaşık noktalardır. Kurulum: `arac/sehir_kur.py`
 
 Yeni şehir `SEHIR` listesinin yalnızca sonuna eklenir. Araya eklenirse eski kayıtlardaki arsa numaraları kayar.
+
+## AVM paketi
+
+`avmP` kalıcı ürünüdür (önerilen fiyat 199,99 TL, App Store kimliği `com.burakyoruk.katkarsiligi.avmp`). Paket olmadan AVM tipleri plan ekranında görünür ama inşaat başlamaz, ekranda paket kartı çıkar.
+
+- **Tipler:** Mahalle AVM (seviye 7, 2.500 m²), Şehir AVM (10, 4.500 m²), AVM + Rezidans (12, 3.500 m², daireleri de satılır), Dev AVM (14, 8.000 m²). AVM arsanın en fazla belli bir kısmına oturur, gerisi otopark ve meydandır.
+- **Kroki:** Biten AVM'ye dokununca kat kat üstten plan açılır. Çapa mağazalar iki uçta, yemek katı en üstte. Boş dükkâna dokununca 2-4 marka teklifi gelir, kirala ya da dükkânı sat. Kat karşılığında arsa sahibinin payı kadar dükkân onun olur.
+- **Gelir:** Kira her gün kasaya girer, işletme gideri ve boş dükkân aidatı düşer. Popülerlik doluluk, çeşit, çapa mağaza ve güvenliğe göre yükselir. Sözleşme bitince marka popülerliğe göre yeniler ya da ayrılır.
+- **Güvenlik:** Dört firma, m² başına aylık ücret. Firma yoksa hırsızlık olur, markalar kaçabilir.
+- **Malzeme ihalesi:** 15.000 m² üstü projelerde ve AVM'lerde kaba inşaat bitmeden açılır. 5 gün sonra 3-4 tedarikçi teklif verir; seçilen tedarikçinin malzemesi indirimli ve depoya uğramadan şantiyeye gelir, ucuz olan gecikebilir ya da kusur bırakabilir. Oyundaki en büyük konut projesi 358 daire civarı olduğu için eşik daire sayısıyla değil inşaat alanıyla konuldu.
