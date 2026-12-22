@@ -1,15 +1,19 @@
 // iPhone kabuğu: oyunu Apple'ın ödeme sistemine, Google AdMob'a ve telefonun kalıcı deposuna bağlar. Yalnızca uygulamanın içinde çalışır.
 (() => {
   const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
-  // REKLAM KİMLİKLERİ: aşağıdakiler Google'ın deneme kimlikleridir, para kazandırmaz. AdMob hesabı açılınca üçü de değişecek (uygulama kimliği ios-customize.py içinde).
-  const REKLAM = { deneme: true, odullu: 'ca-app-pub-3940256099942544/1712485313', ara: 'ca-app-pub-3940256099942544/4411468910' };
+  // REKLAM KİMLİKLERİ: Burak'ın AdMob hesabı (yayıncı pub-2406313900920419). Uygulama kimliği ios-customize.py içinde.
+  // deneme: true yapılırsa Google'ın deneme reklamları gelir (geliştirirken kendi reklamına tıklamamak için).
+  const REKLAM = { deneme: false, odullu: 'ca-app-pub-2406313900920419/6400988165', ara: 'ca-app-pub-2406313900920419/8152044377' };
   const ON = 'com.burakyoruk.katkarsiligi.', ids = () => Object.keys(KK.URUN).map(k => ON + k.toLowerCase()), oyunId = p => Object.keys(KK.URUN).find(k => ON + k.toLowerCase() === p);
   const N = (m, o) => C.nativePromise('NativePurchases', m, o || {}), A = (m, o) => C.nativePromise('AdMob', m, o || {}), D = (m, o) => C.nativePromise('Preferences', m, o || {});
   const sure = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('süre doldu')), ms))]);
-  let reklamHazir = null; const basla = () => reklamHazir ||= A('initialize', { initializeForTesting: REKLAM.deneme });
+  // App Tracking Transparency: oyuncu izin verirse kişiselleştirilmiş, vermezse kişiselleştirilmemiş reklam (npa)
+  let izin = false; const izinSor = async () => { try { let d = await A('trackingAuthorizationStatus'); if (d && d.status === 'notDetermined') { await A('requestTrackingAuthorization'); d = await A('trackingAuthorizationStatus'); } izin = !!d && d.status === 'authorized'; } catch (e) { izin = false; } };
+  let reklamHazir = null; const basla = () => reklamHazir ||= izinSor().then(() => A('initialize', { initializeForTesting: REKLAM.deneme }));
+  setTimeout(() => basla().catch(() => { reklamHazir = null; }), 2500);
   // bir olay gelene kadar dinler, sonra dinleyicileri kaldırır
   const bekle = (olaylar, is) => new Promise((coz, red) => { const L = []; let bitti = false; const kap = (f, v) => { if (bitti) return; bitti = true; L.forEach(l => Promise.resolve(l).then(x => x && x.remove && x.remove()).catch(() => {})); f(v); }; for (const [ad, f] of Object.entries(olaylar)) L.push(C.addListener('AdMob', ad, e => f(e, v => kap(coz, v), x => kap(red, new Error(x))))); Promise.resolve(is()).catch(e => kap(red, e)); });
-  const ortak = id => ({ adId: id, isTesting: REKLAM.deneme, npa: true });
+  const ortak = id => ({ adId: id, isTesting: REKLAM.deneme, npa: !izin });
   window.KKYerel = {
     async satinAl(id) { try { const t = await N('purchaseProduct', { productIdentifier: ON + id.toLowerCase(), productType: 'inapp', quantity: 1, autoAcknowledgePurchases: false }); return t && t.transactionId ? { ok: true, islem: String(t.transactionId) } : { iptal: true }; } catch (e) { const m = String(e && (e.code || '') + ' ' + (e.message || e)); if (/cancel|iptal|pending/i.test(m)) return { iptal: true }; throw e; } },
     // ürün oyuncuya verildikten sonra Apple'a "teslim ettim" denir; arada uygulama kapanırsa işlem bekleyen listesinde kalır

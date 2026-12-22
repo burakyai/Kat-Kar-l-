@@ -6,7 +6,7 @@ KOK=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/app/www'
 SAHTE="""(()=>{const K='__apple',oku=()=>JSON.parse(sessionStorage.getItem(K)||'{"n":1,"acik":[],"hep":[],"pref":{}}'),yaz=d=>sessionStorage.setItem(K,JSON.stringify(d)),L={};window.__izle=true;window.__cokme=false;window.__iptal=false;
 const ol=(a,e)=>(L[a]||[]).slice().forEach(f=>f(e||{}));window.__apple=oku;
 const M={NativePurchases:{purchaseProduct:async o=>{if(!o.productIdentifier.startsWith('com.burakyoruk.katkarsiligi.')||o.autoAcknowledgePurchases!==false)throw Error('kötü istek');if(window.__iptal)throw Error('User cancelled');const d=oku(),t={transactionId:'T'+d.n++,productIdentifier:o.productIdentifier};d.acik.push(t);d.hep.push(t);yaz(d);if(window.__cokme)await new Promise(()=>{});return t},finishTransaction:async o=>{const d=oku();d.acik=d.acik.filter(t=>t.transactionId!==o.transactionId);yaz(d)},getUnfinishedTransactions:async()=>({transactions:oku().acik}),restorePurchases:async()=>{},getPurchases:async()=>({purchases:oku().hep.filter(t=>!/bilet|hiz1|hiz10/.test(t.productIdentifier))}),getProducts:async o=>({products:o.productIdentifiers.map((p,i)=>({identifier:p,priceString:'₺'+(i+1)+',00'}))})},
-AdMob:{initialize:async()=>{},prepareRewardVideoAd:async()=>{},showRewardVideoAd:()=>new Promise(()=>{setTimeout(()=>{if(window.__izle)ol('onRewardedVideoAdReward',{amount:1});ol('onRewardedVideoAdDismissed')},300)}),prepareInterstitial:async()=>{},showInterstitial:async()=>{setTimeout(()=>ol('interstitialAdDismissed'),200)}},
+AdMob:{initialize:async()=>{window.__adInit=(window.__adInit||0)+1},trackingAuthorizationStatus:async()=>({status:window.__att||'notDetermined'}),requestTrackingAuthorization:async()=>{window.__attSor=1;window.__att='denied'},prepareRewardVideoAd:async()=>{},showRewardVideoAd:()=>new Promise(()=>{setTimeout(()=>{if(window.__izle)ol('onRewardedVideoAdReward',{amount:1});ol('onRewardedVideoAdDismissed')},300)}),prepareInterstitial:async()=>{},showInterstitial:async()=>{setTimeout(()=>ol('interstitialAdDismissed'),200)}},
 Preferences:{set:async o=>{const d=oku();d.pref[o.key]=o.value;yaz(d)},get:async o=>({value:oku().pref[o.key]||null}),remove:async o=>{const d=oku();delete d.pref[o.key];yaz(d)}}};
 window.Capacitor={isNativePlatform:()=>true,nativePromise:(p,m,o)=>M[p][m](o||{}),addListener:(p,e,f)=>{(L[e]||=[]).push(f);return Promise.resolve({remove:async()=>{L[e]=L[e].filter(x=>x!==f)}})}}})()"""
 async def main():
@@ -27,6 +27,7 @@ async def main():
     # iOS sayfa deposunu silse bile oyun ve cüzdan geri gelir
     await pg.evaluate("S.para=123456789;kaydet(true);cuzdanYaz(true)"); await pg.wait_for_timeout(200); await pg.evaluate("S=null;localStorage.clear()"); await pg.reload(); await pg.wait_for_function("S",timeout=20000); assert await pg.evaluate("S.para>1.1e8&&CZ.bilet===11&&CZ.hiz4K")
     await pg.evaluate("CZ.hiz4K=false;CZ.alinan={};IS.geri()"); await pg.wait_for_function("CZ.hiz4K"); assert await pg.evaluate("CZ.bilet===11")
+    await pg.wait_for_function("window.__attSor===1&&window.__adInit>=1",timeout=8000)
     assert not er,er; print('kabuk testi geçti'); await b.close()
 s=subprocess.Popen([sys.executable,'-m','http.server','8196'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 try: asyncio.run(main())
