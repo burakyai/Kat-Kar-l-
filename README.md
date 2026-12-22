@@ -30,6 +30,7 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 | `olay.js` | Olay havuzu ve aynı olayın hemen tekrar gelmesini önleyen seçici. |
 | `avm.js`, `avm-ekran.js` | AVM paketi: dört AVM tipi (rezidanslısı dahil), kat kat kroki, 40 uydurma marka ve 8 esnaf kiracısı, dükkân kiralama ve satışı, güvenlik firmaları, büyük projelerde malzeme ihalesi. |
 | `santiye.js`, `santiye-ekran.js` | Şantiye işleri: dünya yavaşlar, her binada aşama aşama 13 karar (mimar, imar, zemin etüdü, döküm, beton, yalıtım, kalıp, numune, cephe, doğrama, mutfak, banyo, son denetim). |
+| `iflas.js`, `iflas-ekran.js` | İflas: kasa ekside kalırsa 15. gün el koyma, 30. gün icra, 45. gün konkordato (ömürde bir) ya da iflas. Kriz masası, iflas penceresi, batan şirketler. |
 | `bildirim.js` | Bildirim ayarı, haber listesi, bekleyen karar kartı. |
 | `gorev.js`, `gorev-ekran.js` | Her gün yenilenen beş günlük iş (`GUN5`) ve şirket görevleri (`K.GOREV`, yenisi yalnızca sona eklenir). |
 | `donem-ekran.js`, `rehber.js` | Bu bölümlerin ekranları ve Nuri Usta'nın başlangıç anlatımı. |
@@ -129,3 +130,16 @@ Yeni şehir `SEHIR` listesinin yalnızca sonuna eklenir. Araya eklenirse eski ka
 Her aşamanın belli bir ilerlemesinde bir iş kalemi açılır, karar verilene kadar o şantiye durur ve haritada “Karar bekliyor” yazar. Seçenekler maliyeti (m² başına, endeksle), daire fiyatını, alıcı ilgisini, deprem dayanımını, süreyi ve riski değiştirir. Lüks seçenekler pahalı semtte ve kendi dairelerini sattığın projede kazandırır, ucuz semtte ve kat karşılığında çoğu zaman kazandırmaz; ekranda her seçeneğin tahmini net etkisi yazar. AVM'de fiyat etkisi dükkân değerine ve kiraya geçer.
 
 Oyuncu karar vermezse proje müdürü varsa 4 gün, yoksa Nuri Usta 12 gün sonra ortadaki seçeneği seçer. Biletle ya da hızlandırmayla atlanan aşamaların kararları ortadaki seçenekle kapanır. Kalemler `santiye.js` başındaki `IS` listesindedir.
+
+## İflas
+
+Kasa eksiye düştüğü gün sayaç başlar, üst çubukta kasanın altında “İflasa N gün” yazar ve kasaya dokununca kriz masası açılır.
+
+- **1. gün:** uyarı. **15. gün:** alacaklılar vadeli hesaplara el koyar. **30. gün:** icra; depodaki malzeme %55'e, bitmiş binalardaki boş daireler %70'e satılır.
+- **45. gün:** kasa hâlâ eksideyse ve konkordato hakkı duruyorsa mahkeme konkordato verir; hak kullanılmışsa şirket iflas eder.
+- **Konkordato** ömürde bir kez: bedava para yok, eksi kasa 36 ay vadeli borca döner, bütün krediler %25 iner, taksitler 90 gün ertelenir; kredi notu 420'ye, itibar 25 puan düşer, 90 gün kredi verilmez.
+- **Kurtarma yolları:** acil satış (satıştaki boş dairelerin hepsi %20 indirimle), kredi, vadeli hesapları bozmak, AVM'den dükkân satmak.
+- **İflas** olunca dünya durur, şirketin hikâyesi gösterilir; “Yeni şirket kur” kaydı siler, satın alınan paketler cüzdanda kalır, batan şirket başlangıç ekranındaki listeye yazılır.
+- Çevrimdışı geçen günler sayaca yazılmaz; oyuncu yokken şirket batmaz.
+
+Denge testi (`test/oyuncu.js`): dikkatli oyuncu 40 oyunda en çok 2 kez, pervasız oyuncu (kredinin tamamını arsaya basan, satışı geciktiren) 20 oyunda en az 3 kez batmalı.

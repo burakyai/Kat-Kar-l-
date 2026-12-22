@@ -91,6 +91,16 @@ async def main():
     renk=lambda:pg.evaluate("(()=>{const d=H.ob.getContext('2d').getImageData(0,0,H.ob.width,H.ob.height).data,s=new Set();for(let i=0;i<d.length;i+=404)s.add(d[i]>>3<<10|d[i+1]>>3<<5|d[i+2]>>3);return s.size})()"); n1=await renk(); assert n1>400,n1
     await pg.evaluate("H.ob.width=H.ob.width;H.kirli=true"); await pg.wait_for_timeout(700); assert await renk()>n1*.8
     await pg.evaluate("kaydet(true)"); await pg.reload(); await pg.wait_for_timeout(4000); assert await pg.evaluate("S&&O.kadroSay()===1&&CZ.bilet===5&&CZ.elit.satis&&CZ.avm&&Object.values(S.proje).some(p=>p.dk&&p.dk.some(d=>d.d===1))")
+    # iflas: geri sayım şeridi, kriz masası, konkordato, ikinci düşüşte iflas penceresi ve yeni şirket
+    await pg.evaluate("$('dia').hidden=true;O.olaylar.length=0;S.olay=null;S.sonOlay=1e9;S.para=-8e7;S.hiz=1;ust()"); await pg.wait_for_selector('#kasa.krz')
+    assert 'İflasa' in await pg.text_content('#tar'); await pg.screenshot(path='/tmp/kasa.png')
+    await pg.click('#kasa'); await pg.wait_for_selector('.krs'); tas=await pg.evaluate("$('ic').scrollWidth-$('ic').clientWidth"); assert tas<=0,tas
+    await pg.screenshot(path='/tmp/kriz.png'); await pg.click('[data-a=konkiste]'); await pg.click('[data-a=konkiste]'); assert await pg.evaluate("S.ifl.k===1&&S.para>=0&&O.konkSurer()")
+    await pg.evaluate("ust()"); assert 'Konkordato' in await pg.text_content('#tar') and not await pg.evaluate("$('kasa').classList.contains('krz')")
+    await pg.evaluate("kapat();$('dia').hidden=true;for(let i=0;i<60&&!S.iflas;i++){S.para=-8e7;O.ilerle(1);O.olaylar.length=0}ust()"); await pg.wait_for_selector('.ifp [data-yeni]')
+    await pg.screenshot(path='/tmp/iflas.png'); g0=await pg.evaluate("S.gun"); await pg.wait_for_timeout(800); assert await pg.evaluate(f"S.gun==={g0}")
+    await pg.click('.ifp [data-yeni]'); await pg.wait_for_selector('#yeni:not([hidden])'); assert await pg.evaluate("CZ.mezar.length>=1&&CZ.avm&&!localStorage.getItem(ANAHTAR)&&document.querySelector('#mez .mzr')")
+    await pg.screenshot(path='/tmp/mezar.png'); await pg.click('#fbt'); await pg.wait_for_function("S&&!S.iflas&&S.ifl.k===0&&S.ist.bitti===0&&$('bas').hidden")
     assert not er,er; print('ekran testi geçti'); await b.close()
 s=subprocess.Popen([sys.executable,'-m','http.server','8199'],cwd=KOK,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(1)
 try: asyncio.run(main())
