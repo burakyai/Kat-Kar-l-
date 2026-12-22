@@ -95,14 +95,23 @@ Arsalar gerçek parselleri göstermez. Haritadaki evler, fiyatlar, kişiler ve f
 
 ## iPhone uygulaması
 
-`.github/workflows/ios.yml` oyunu GitHub'ın Mac sunucusunda derler. Kod her gönderildiğinde yalnızca derlemenin sağlam olduğuna bakar. TestFlight için:
+`.github/workflows/ios.yml` oyunu GitHub'ın Mac sunucusunda derler. Kod her gönderildiğinde yalnızca derlemenin sağlam olduğuna bakar. Dört anahtar Secrets'ta varsa ve iş "TestFlight'a yükle" seçilerek elle başlatılırsa imzalayıp TestFlight'a yükler.
 
-1. App Store Connect'te `com.burakyoruk.katkarsiligi` kimliğiyle yeni uygulama aç.
-2. Depo ayarlarında Secrets bölümüne `APPSTORE_API_KEY`, `APPSTORE_KEY_ID`, `APPSTORE_ISSUER_ID`, `APPLE_TEAM_ID` ekle.
-3. Uygulama içi satın alımları `com.burakyoruk.katkarsiligi.` + küçük harfli ürün adıyla aç (`bilet5`, `hizk`, `elit_arsa` gibi). `tur: 'kalici'` olanlar Non-Consumable, `tuketim` olanlar Consumable.
-4. Actions sekmesinden "iPhone uygulaması" işini elle başlat.
+| Secret | Değer |
+|---|---|
+| `APPSTORE_API_KEY` | App Store Connect API anahtarının `.p8` dosyasının içeriği (Derin Dünya ile aynı "GitHub" anahtarı) |
+| `APPSTORE_KEY_ID` | `RANRVQU8P7` |
+| `APPSTORE_ISSUER_ID` | `c69ca440-ea1b-4d55-b55d-2b0a6779b06b` |
+| `APPLE_TEAM_ID` | `Z9MT43LY63` |
 
-Reklamlar Google'ın deneme kimlikleriyle çalışır. AdMob hesabı açılınca `app/kabuk.js` içindeki `REKLAM` ve `app/ios-customize.py` içindeki `ADMOB_UYGULAMA` değişmeli, `deneme: false` yapılmalı.
+### App Store Connect durumu
+- Uygulama: **Kat Karşılığı**, Apple ID `6850903164`, SKU `katkarsiligi`, Oyunlar › Simülasyon + Strateji, 4+.
+- Ücretsiz, yalnızca Türkiye. Gizlilik etiketi yayımlandı (AdMob: cihaz kimliği, ürün etkileşimi, reklam verisi, yaklaşık konum izleme amaçlı; tanılama verisi analiz amaçlı; hiçbiri kimliğe bağlı değil).
+- Sürüm 1.0 metinleri, destek adresi, telif, 6 ekran görüntüsü (1206×2622) ve inceleme notu girildi.
+- 17 uygulama içi satın alma oluşturuldu: Türkçe ad ve açıklama, TL fiyat, yalnızca Türkiye, inceleme görüntüsü (`magaza/iap/`). İlk gönderimde sürümle birlikte seçilmeleri gerekir.
+- AdMob: yayıncı `pub-2406313900920419`, uygulama `ca-app-pub-2406313900920419~4547841287`, ödüllü ve ara reklam birimleri `app/kabuk.js` içinde.
+
+İncelemeye gönderme sırası: build TestFlight'a düşer → sürüm 1.0 sayfasında build seçilir → aynı sayfada 17 ürün işaretlenir → "Add for Review" → "Submit to App Review".
 
 ## Yeni şehirlerin veri kaynakları
 
