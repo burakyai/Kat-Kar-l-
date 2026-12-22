@@ -1,11 +1,12 @@
 // otomatik oyuncu: dengeyi ve kilitlenmeyi ölçer
-const K=require('../olay.js'),H=require('./harita.js');
+const K=require('../santiye.js'),H=require('./harita.js');
 function oyna(gun,ilce){const o=K.Oyun.yeni(H,'Test','#f60',ilce),s=o.s;let iz=[],eksi=0,kon=0;
  for(let g=0;g<gun;g++){o.adim(.5);o.adim(.5);o.olaylar.length=0;
   if(![s.para,s.borc,s.endeks,s.itibar,s.xp].every(Number.isFinite))throw Error('NaN '+g);
   for(const k in s.depo)if(s.depo[k]<-1e-6)throw Error('depo eksi');
   for(const p of Object.values(s.proje))if(p.satilan+p.kira>p.benim||p.sahipN+p.benim!==p.n)throw Error('daire');
   for(const e in s.ekip)if(o.ekipBos(e)<0)throw Error('ekip');
+  for(const p of Object.values(s.proje)){const x=o.isBekleyen(p);if(x)o.isSec(p.i,x.k,Math.floor(Math.random()*x.s.length))}
   if(s.olay)o.olayCevap(Math.random()<.7?0:1);while(o.gorevDurum()&&o.gorevDurum().tamam)o.gorevAl();
   if(s.para<0){eksi++;if(o.krediCek(5e6)&&s.para<-1e6){o.konkordato();kon++}}
   for(const t of [...s.talep])o.talepVer(t.id);
@@ -15,7 +16,7 @@ function oyna(gun,ilce){const o=K.Oyun.yeni(H,'Test','#f60',ilce),s=o.s;let iz=[
    for(let k=1;k<K.SEHIR.length;k++)if(!s.sehir.includes(k)&&s.para>3*K.SEHIR[k].b)o.sehirAc(k);if(!s.borsa&&s.para>0&&!o.arzEngel())o.halkaArz(.25);if(s.lv>=9)for(const f of o.rakipler())if(f.dar&&s.para>o.rakipFiyat(f.r)*2)o.rakipAl(f.r)}
   if(g%5==0){if(!s.alisti)o.malzAl('tugla',5);const sik=ac.length<1;if(sik&&s.para<15e6)o.krediCek(20e6);
    if(ac.length<Math.min(6,1+s.lv/3))for(const i in s.ilan){const l=s.ilan[i],a=o.arsa[i];if(l.t==='mezat')continue;
-    const plan=()=>{const t=Object.keys(K.TIP).filter(t=>K.TIP[t].lv<=s.lv&&a.m2>=K.TIP[t].min).pop();return{tip:t,temel:a.zemin,kalite:o.sinif(a),karma:K.ILCE[o.ilce[a.d]][2]}};
+    const plan=()=>{const t=Object.keys(K.TIP).filter(t=>!K.TIP[t].avm&&K.TIP[t].lv<=s.lv&&a.m2>=K.TIP[t].min).pop();return{tip:t,temel:a.zemin,kalite:o.sinif(a),karma:K.ILCE[o.ilce[a.d]][2]}};
     const h=o.hesap(a,plan(),{t:l.t==='benim'?'sat':l.t,pay:l.pay||l.istek});
     if(s.para<h.maliyet*.55+(l.fiyat||0))continue;
     if(l.t==='sat'){if(o.arsaAl(i))continue}else if(l.t==='kat'){if(!o.teklif(+i,l.istek).ok)continue}else if(l.t==='don'){if(!o.toplanti(+i,l.istek,.5).ok)continue}

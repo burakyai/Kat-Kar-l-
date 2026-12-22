@@ -29,6 +29,7 @@ Telefonda oynamak için GitHub Pages yeterli: **Settings > Pages > Deploy from a
 | `donem.js` | Deprem, sigorta, günlük ödül, haftalık hedef, halka arz. |
 | `olay.js` | Olay havuzu ve aynı olayın hemen tekrar gelmesini önleyen seçici. |
 | `avm.js`, `avm-ekran.js` | AVM paketi: dört AVM tipi (rezidanslısı dahil), kat kat kroki, 40 uydurma marka ve 8 esnaf kiracısı, dükkân kiralama ve satışı, güvenlik firmaları, büyük projelerde malzeme ihalesi. |
+| `santiye.js`, `santiye-ekran.js` | Şantiye işleri: dünya yavaşlar, her binada aşama aşama 13 karar (mimar, imar, zemin etüdü, döküm, beton, yalıtım, kalıp, numune, cephe, doğrama, mutfak, banyo, son denetim). |
 | `bildirim.js` | Bildirim ayarı, haber listesi, bekleyen karar kartı. |
 | `gorev.js`, `gorev-ekran.js` | Her gün yenilenen beş günlük iş (`GUN5`) ve şirket görevleri (`K.GOREV`, yenisi yalnızca sona eklenir). |
 | `donem-ekran.js`, `rehber.js` | Bu bölümlerin ekranları ve Nuri Usta'nın başlangıç anlatımı. |
@@ -120,3 +121,11 @@ Yeni şehir `SEHIR` listesinin yalnızca sonuna eklenir. Araya eklenirse eski ka
 - **Gelir:** Kira her gün kasaya girer, işletme gideri ve boş dükkân aidatı düşer. Popülerlik doluluk, çeşit, çapa mağaza ve güvenliğe göre yükselir. Sözleşme bitince marka popülerliğe göre yeniler ya da ayrılır.
 - **Güvenlik:** Dört firma, m² başına aylık ücret. Firma yoksa hırsızlık olur, markalar kaçabilir.
 - **Malzeme ihalesi:** 15.000 m² üstü projelerde ve AVM'lerde kaba inşaat bitmeden açılır. 5 gün sonra 3-4 tedarikçi teklif verir; seçilen tedarikçinin malzemesi indirimli ve depoya uğramadan şantiyeye gelir, ucuz olan gecikebilir ya da kusur bırakabilir. Oyundaki en büyük konut projesi 358 daire civarı olduğu için eşik daire sayısıyla değil inşaat alanıyla konuldu.
+
+## Şantiye işleri ve oyun temposu
+
+1× hızda bir oyun günü 5 saniye sürer (`magaza.js` → `GUN_SN`), inşaat aşamaları eskisinden %40 uzundur (`santiye.js` → `SURE_K`). İlk apartman 1× hızda yaklaşık 12 dakikada biter.
+
+Her aşamanın belli bir ilerlemesinde bir iş kalemi açılır, karar verilene kadar o şantiye durur ve haritada “Karar bekliyor” yazar. Seçenekler maliyeti (m² başına, endeksle), daire fiyatını, alıcı ilgisini, deprem dayanımını, süreyi ve riski değiştirir. Lüks seçenekler pahalı semtte ve kendi dairelerini sattığın projede kazandırır, ucuz semtte ve kat karşılığında çoğu zaman kazandırmaz; ekranda her seçeneğin tahmini net etkisi yazar. AVM'de fiyat etkisi dükkân değerine ve kiraya geçer.
+
+Oyuncu karar vermezse proje müdürü varsa 4 gün, yoksa Nuri Usta 12 gün sonra ortadaki seçeneği seçer. Biletle ya da hızlandırmayla atlanan aşamaların kararları ortadaki seçenekle kapanır. Kalemler `santiye.js` başındaki `IS` listesindedir.

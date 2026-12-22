@@ -64,6 +64,12 @@ async def main():
     await pg.click('[data-k=tip][data-v=avm_s]'); await pg.wait_for_selector('.avp'); await pg.click('[data-a=al][data-v=avmP]'); await pg.click('[data-z="1"]'); await pg.wait_for_function("CZ.avm&&!document.querySelector('.avp')")
     await pg.click('[data-a=basla]'); await pg.wait_for_function("S.proje[ai]&&S.proje[ai].dk.length>20"); await pg.evaluate("$('dia').hidden=true;ac('arsa',ai)")
     await pg.click('[data-a=mihac]'); await pg.evaluate("O.ilerle(6);yenile()"); await pg.click('[data-a=mihsec][data-v="0"]'); assert await pg.evaluate("!!S.proje[ai].ted")
+    # şantiye kararı: kart çıkar, seçince şantiye devam eder
+    await pg.evaluate("O.olaylar.length=0;S.olay=null;$('dia').hidden=true;ac('arsa',ai)"); await pg.wait_for_selector('.isk [data-a=issec][data-k=mimar]')
+    assert await pg.evaluate("S.proje[ai].bekle==='karar'"); tas=await pg.evaluate("$('ic').scrollWidth-$('ic').clientWidth"); assert tas<=0,tas
+    await pg.evaluate("document.querySelector('.isk').scrollIntoView()"); await pg.screenshot(path='/tmp/karar.png')
+    await pg.click('.isk [data-a=issec][data-k=mimar][data-v="2"]'); assert await pg.evaluate("S.proje[ai].kar.mimar===2&&!O.isBekleyen(S.proje[ai])")
+    await pg.wait_for_selector('.isl'); assert await pg.evaluate("document.querySelector('.isl summary').textContent.includes('1/13')")
     await pg.evaluate("const p=S.proje[ai];let n=0;while(O.asama(p)!=='bitti'&&n++<3000){S.para=5e10;S.olay=null;O.ilerle(3)}O.olaylar.length=0;$('dia').hidden=true;ac('arsa',ai)")
     await pg.wait_for_selector('.krk'); assert await pg.evaluate("document.querySelectorAll('.krk .dk').length===S.proje[ai].dk.filter(d=>d.k===0).length")
     j=await pg.evaluate("S.proje[ai].dk.findIndex(d=>d.k===0&&d.t==='n'&&d.d===0)"); await pg.click(f'.krk [data-a=dukkan][data-v="{j}"]'); await pg.wait_for_selector('[data-a=kirala]')

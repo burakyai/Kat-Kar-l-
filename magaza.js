@@ -3,7 +3,7 @@
 'use strict';
 const K = typeof module !== 'undefined' ? require('./banka.js') : kok.KK, P = K.Oyun.prototype;
 // 1× hızda bir oyun günü kaç gerçek saniye sürer
-const GUN_SN = 3;
+const GUN_SN = 5;
 const SAAT = 3600;
 // Ürünler. tur: 'kalici' bir kez alınır ve geri yüklenebilir, 'tuketim' tekrar tekrar alınır. Fiyatlar öneridir, mağazadan gelen fiyat bunların yerine geçer.
 const URUN = {
