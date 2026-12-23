@@ -48,13 +48,13 @@ P.isBekleyen = function (p) { if (!p || !p.as) return null; const k = this.asama
  return IS.find(x => x.a === k && p.p >= x.e - 1e-9 && p.kar[x.k] == null) || null; };
 // atlanan aşamaların (bilet, reklam, hızlandırma) kalemleri sessizce ortadaki seçenekle kapanır, para alınmaz
 P.isGecmis = function (p) { p.kar ||= {}; for (const x of IS) { const j = p.as.indexOf(x.a); if (j >= 0 && j < p.ai && p.kar[x.k] == null) p.kar[x.k] = x.d; } };
-P.isSec = function (i, kk, j, kim) { const s = this.s, p = s.proje[i]; if (!p) return 'Şantiye bulunamadı.'; const x = ISK[kk]; if (!x || !x.s[j]) return 'Seçenek bulunamadı.'; p.kar ||= {}; if (p.kar[kk] != null) return 'Bu karar zaten verildi.';
+P.isSec = function (i, kk, j, kim, sessiz) { const s = this.s, p = s.proje[i]; if (!p) return 'Şantiye bulunamadı.'; const x = ISK[kk]; if (!x || !x.s[j]) return 'Seçenek bulunamadı.'; p.kar ||= {}; if (p.kar[kk] != null) return 'Bu karar zaten verildi.';
  const b = this.isBedel(p, x, j); if (b > 0 && s.para < b && !kim) return `Kasada ${this.tl(b)} yok.`; const o = x.s[j]; s.para -= b; if (b > 0) p.harcanan += b; else p.harcanan = Math.max(0, p.harcanan + b);
  p.kar[kk] = j; if (o.f) { p.birim *= 1 + o.f; if (p.dk) p.avmF = (p.avmF || 1)*(1 + o.f); } if (o.i) p.ilgi = Math.max(.05, p.ilgi + o.i); if (o.d) p.daya = (p.daya || 0) + o.d; if (o.kd) p.kusur = Math.max(0, (p.kusur || 0) - o.kd);
  if (o.g > 0) p.dur = Math.max(p.dur || 0, s.gun) + o.g; else if (o.g < 0) p.p = Math.min(.999, p.p + -o.g/this.sure(x.a, p.alan, p.kat));
  if (o.r && R() < o.r) { const rk = o.rk, a = this.arsa[i]; if (rk.k) p.kusur = (p.kusur || 0) + rk.k; if (rk.g) p.dur = Math.max(p.dur || 0, s.gun) + rk.g; if (rk.it) this.itibar(rk.it); if (rk.b) { const c = Math.round(rk.b*p.alan*s.endeks/1e3)*1e3; s.para -= c; p.harcanan += c; }
   this.ekle('kotu', `${a.mah}: ${o.rn}`, {i:+i}); }
- s.say.isKarar = (s.say.isKarar || 0) + 1; if (kim) this.ekle('bilgi', `${this.arsa[i].mah}: ${kim}, ${x.ad.toLowerCase()} için “${o.ad}” dedi`, {i:+i}); else this.xpVer(2); return null; };
+ s.say.isKarar = (s.say.isKarar || 0) + 1; if (sessiz) return null; if (kim) this.ekle('bilgi', `${this.arsa[i].mah}: ${kim}, ${x.ad.toLowerCase()} için “${o.ad}” dedi`, {i:+i}); else this.xpVer(2); return null; };
 const eskiDD = P.dukkanDeger, eskiKB = P.kiraBirim;
 if (eskiDD) { P.dukkanDeger = function (p, j) { return Math.round(eskiDD.call(this, p, j)*(p.avmF || 1)/1e4)*1e4; }; P.kiraBirim = function (p) { return eskiKB.call(this, p)*(p.avmF || 1); }; }
 // fiyat etkisinin bu binada kalan satılık/kiralık değere yansıması
@@ -72,6 +72,32 @@ P.gunluk = function (g) { eski.gunluk.call(this, g); const s = this.s, v = this.
   this.isSec(+i, x.k, x.d, s.kadro && s.kadro.proje ? 'Proje müdürün' : 'Nuri Usta'); p.kb = null; } };
 P.tamamla = function () { eski.tamamla.call(this); for (const p of Object.values(this.s.proje)) { p.kar ||= {}; this.isGecmis(p); } return this; };
 P.isOzet = function (p) { const k = p.kar || {}, l = this.isler(p).filter(x => k[x.k] != null); return {verilen:l.length, toplam:this.isler(p).length, fiyat:l.reduce((t, x) => t*(1 + (x.s[k[x.k]].f || 0)), 1) - 1}; };
+
+// BİLETLE BİTİRME: kalan kararlar en doğru seçenekle verilir.
+// "En doğru" = bu binada beklenen net katkısı en yüksek olan: fiyat etkisinin kalan dairelere yansıması
+// + ilgi, dayanım ve kusur giderme değeri − bedel − riskin beklenen zararı. Süre etkisi sayılmaz, bina zaten anında biter.
+P.isDeger = function (p, x, j) { const o = x.s[j], V = Math.max(1, p.birim*this.s.endeks*Math.max(1, p.benim || p.alan/100)), b = this.isBedel(p, x, j);
+ let v = this.isKazanc(p, o.f || 0) - b + (o.i || 0)*.2*V + (o.d || 0)*.015*V + (o.kd || 0)*.03*V;
+ if (o.r) { const rk = o.rk || {}; v -= o.r*((rk.b ? rk.b*p.alan*this.s.endeks : 0) + (rk.k || 0)*.03*V + Math.abs(rk.it || 0)*.005*V); }
+ return v; };
+// eşitlikte güvenli olan (risksiz, dayanımı yüksek) seçilir
+P.isEnIyi = function (p, x) { let en = 0, ev = -Infinity; x.s.forEach((o, j) => { const v = this.isDeger(p, x, j) + (o.r ? -1 : 0) + (o.d || 0); if (v > ev + 1e-6) { ev = v; en = j; } }); return en; };
+// henüz verilmemiş bütün kararlar (bekleyen dahil), sırasıyla
+P.isKalan = function (p) { p.kar ||= {}; return IS.filter(x => p.as.includes(x.a) && p.kar[x.k] == null && p.as.indexOf(x.a) >= p.ai); };
+P.biletPlan = function (p) { return this.isKalan(p).map(x => { const j = this.isEnIyi(p, x); return {x, j, b:this.isBedel(p, x, j)}; }); };
+P.biletMasraf = function (p) { return this.kalanMasraf(p) + this.biletPlan(p).reduce((t, y) => t + Math.max(0, y.b), 0); };
+const eskiBilet = P.biletKullan;
+P.biletKullan = function (c, i) { const s = this.s, p = s.proje[i]; if (!p || this.asama(p) === 'bitti') return 'Bu inşaat zaten bitti.';
+ const b = this.biletBedeli(p); if (c.bilet < b) return 'Yeterli biletin yok.'; const m = this.biletMasraf(p); if (s.para < m) return `Kalan iş ve kararlar için kasada ${this.tl(m)} olmalı.`;
+ const plan = this.biletPlan(p), n0 = s.say.isKarar || 0;
+ for (const y of plan) this.isSec(+i, y.x.k, y.j, 'Bilet', true);
+ s.say.isKarar = n0; // otomatik kararlar "kendin ver" görevine sayılmaz
+ p.kb = null; p.dur = 0; p.bekle = null;
+ const e = eskiBilet.call(this, c, i); if (e) return e; this.isGecmis(p);
+ if (plan.length) this.ekle('iyi', `${this.arsa[i].mah}: ${plan.length} şantiye kararı en doğru seçenekle verildi`, {i:+i});
+ return null; };
+// bitmiş binada verilmemiş karar kalmasın (eski kayıtlar ve hızlandırmalar)
+const eskiBitir = P.bitir; P.bitir = function (p) { eskiBitir.call(this, p); p.kar ||= {}; for (const x of IS) if (p.as.includes(x.a) && p.kar[x.k] == null) p.kar[x.k] = x.d; };
 
 // görevler
 K.GOREV.push(

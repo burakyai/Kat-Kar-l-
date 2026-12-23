@@ -140,6 +140,9 @@ Her aşamanın belli bir ilerlemesinde bir iş kalemi açılır, karar verilene 
 
 Oyuncu karar vermezse proje müdürü varsa 4 gün, yoksa Nuri Usta 12 gün sonra ortadaki seçeneği seçer. Biletle ya da hızlandırmayla atlanan aşamaların kararları ortadaki seçenekle kapanır. Kalemler `santiye.js` başındaki `IS` listesindedir.
 
+### Bitirme bileti ve kararlar
+Bilet kullanılınca şantiyenin kalan bütün kararları (o an bekleyen dahil) tek tek o bina için en doğru seçenekle verilir: fiyat etkisinin satılmamış dairelere yansıması, alıcı ilgisi, deprem dayanımı ve kusur giderme değeri artı, bedel ve riskin beklenen zararı eksi. Riskli seçenekler seçilmez, pahalı semtte lüks, ucuz semtte sade seçenekler gelir. Kararların bedeli onay düğmesindeki tutara eklenir. Otomatik kararlar "Şantiyede söz sahibi ol" görevine sayılmaz. Bitmiş binada verilmemiş karar kalmaz.
+
 ## İflas
 
 Kasa eksiye düştüğü gün sayaç başlar, üst çubukta kasanın altında “İflasa N gün” yazar ve kasaya dokununca kriz masası açılır.

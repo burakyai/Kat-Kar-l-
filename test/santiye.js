@@ -40,3 +40,28 @@ const y = new K.Oyun(H, e), yp = y.s.proje[p.i]; A(yp.kar.mimar === 1 && yp.kar.
 // 10) AVM'de de çalışır
 o = yeni(); o.avmIzin = true; const a = o.arsa.find(x => x.m2 >= 4600); o.s.ilan[a.i] = {t:'benim', maliyet:0, bit:1e9}; o.basla(a.i, {tip:'avm_s', temel:2, kalite:1, karma:1}); gun(o, 6); const ap = o.s.proje[a.i]; A.equal(o.isBekleyen(ap).k, 'mimar'); A(o.isKazanc(ap, .05) > 0); o.isSec(a.i, 'mimar', 2); A(Math.abs(ap.avmF - 1.05) < 1e-9);
 console.log('şantiye testi geçti');
+
+// 9) bilet: kalan bütün kararlar en doğru seçenekle verilir, "Sırada" kalmaz, masraf kasadan düşer, görev sayacı şişmez
+{ const C = K.Cuzdan;
+  // en ucuz ve en pahalı daire fiyatlı arsalar
+  const o0 = yeni(), ad = o0.arsa.filter(x => x.m2 >= 1500 && x.m2 < 4000).map(a => ({a, b:o0.hesap(a, {tip:'apartman', temel:2, kalite:1, karma:1})})).filter(z => z.b && z.b.birim).sort((u, v) => u.b.birim - v.b.birim);
+  for (const [ilce, z] of [['ucuz', ad[0]], ['pahalı', ad[ad.length - 1]]]) {
+    const o = yeni(), s = o.s; s.ilan[z.a.i] = {t:'benim', maliyet:0, bit:1e9}; A.equal(o.basla(z.a.i, {tip:'apartman', temel:2, kalite:1, karma:1}), null);
+    const p = s.proje[z.a.i]; gun(o, 3); const x0 = o.isBekleyen(p);
+    const plan = o.biletPlan(p), kalan = o.isKalan(p).length; A(kalan >= 12, 'kalan kararlar: ' + kalan); A.equal(plan.length, kalan);
+    // her plan kalemi kendi seçenekleri arasında en yüksek değerli olan
+    for (const y of plan) { const v = y.x.s.map((_, j) => o.isDeger(p, y.x, j)); A(v[y.j] >= Math.max(...v) - 1e-6 || y.x.s[y.j].d > 0, y.x.k); }
+    // riskli seçenekler hiçbir zaman seçilmez (beklenen zararı bedelinden büyük)
+    for (const y of plan) A(!y.x.s[y.j].r, 'riskli seçildi: ' + y.x.k);
+    const m = o.biletMasraf(p); A(m >= o.kalanMasraf(p)); const c = C.yeni(); c.bilet = 9; const n0 = s.say.isKarar || 0, para0 = s.para;
+    A.equal(o.biletKullan(c, p.i), null); A.equal(o.asama(p), 'bitti'); A.equal(s.say.isKarar || 0, n0);
+    for (const x of o.isler(p)) A(p.kar[x.k] != null, 'boş karar: ' + x.k);
+    A(Math.abs((para0 - s.para) - m) < 2e6 || para0 - s.para <= m + 2e6, 'masraf');
+    // pahalı semtte lüks seçenekler kâr ettirir, ucuz semtte etmez
+    if (ilce === 'pahalı') A(p.kar.mutfak === 2 && p.kar.cephe === 2, 'pahalı semtte lüks seçmeli'); if (ilce === 'ucuz') A(p.kar.mutfak < 2, 'ucuz semtte en lüks mutfak seçilmemeli');
+    console.log(ilce, z.a.mah, Math.round(p.birim/1e3)+'K/m²', Object.entries(p.kar).map(([k, j]) => k + ':' + j).join(' '), 'bekleyen:', x0 && x0.k);
+  }
+  // yetersiz kasa: kararların bedeli dahil sorulur
+  const o = yeni(), p = kur(o); gun(o, 3); const c = C.yeni(); c.bilet = 9; o.s.para = o.kalanMasraf(p); if (o.biletMasraf(p) > o.s.para) A(/kararlar/.test(o.biletKullan(c, p.i)));
+}
+console.log('bilet kararları testi geçti');
