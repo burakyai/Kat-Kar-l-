@@ -22,7 +22,7 @@ P.talepVer = function (id) { const t = this.s.talep.find(x => x.id === id), p = 
 // ——— günlük ödül: cüzdanda tutulur, eski kayıt açmak yeniden ödül vermez
 const GUNLUK = [{p:1}, {p:1.4}, {p:1.4, hiz:600}, {p:2}, {p:2, hiz:1200}, {p:3}, {p:5, bilet:1}];
 const gunNo = (t = Date.now()) => { const d = new Date(t); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5); };
-P.gunlukPara = function (n) { return yuv(Math.max((1 + this.s.lv*.6)*1e6, this.s.ist.ciro*.0006)*GUNLUK[n].p); };
+P.gunlukPara = function (n) { return yuv(Math.max((.5 + this.s.lv*.25)*1e6, this.s.ist.ciro*.0002)*GUNLUK[n].p); }; // v0.14: yaklaşık üçte bir
 P.gunlukDurum = function (c, t) { const b = gunNo(t), q = c.gunluk || {son:-1, seri:0}; return {alindi:q.son >= b, n:(q.son >= b ? q.seri - 1 : q.son === b - 1 ? q.seri : 0) % 7}; };
 P.gunlukAl = function (c, t) { const d = this.gunlukDurum(c, t), b = gunNo(t); if (d.alindi) return {hata:'Bugünkü ödülünü aldın.'}; const q = c.gunluk || {son:-1, seri:0}, G = GUNLUK[d.n], para = this.gunlukPara(d.n); c.gunluk = {son:b, seri:(q.son === b - 1 ? q.seri : 0) + 1}; this.s.para += para; if (G.hiz) c.hiz2 += G.hiz; if (G.bilet) c.bilet += G.bilet; return {n:d.n, para, ...G}; };
 // ——— haftalık hedefler
@@ -32,7 +32,7 @@ const HEDEF = {
 const haftaNo = (t = Date.now()) => Math.floor((gunNo(t) + 3)/7);
 P.haftaBak = function (t) { const s = this.s, no = haftaNo(t); if (s.hafta && s.hafta.no >= no) return s.hafta; const l = Object.keys(HEDEF).filter(k => s.lv >= (HEDEF[k].lv || 1)).sort(() => R() - .5).slice(0, 3); s.hafta = {no, h:l.map(k => ({k, n:HEDEF[k].n(s.lv), b:HEDEF[k].v(s)})), al:[0,0,0], paket:0}; return s.hafta; };
 P.haftaIler = function (j) { const h = this.s.hafta.h[j]; return Math.max(0, Math.min(h.n, HEDEF[h.k].v(this.s) - h.b)); };
-P.haftaPara = function () { return yuv(Math.max((2 + this.s.lv*1.4)*1e6, this.s.ist.ciro*.0012)); };
+P.haftaPara = function () { return yuv(Math.max((1 + this.s.lv*.6)*1e6, this.s.ist.ciro*.0004)); };
 P.haftaAl = function (j) { const w = this.s.hafta; if (!w || w.al[j]) return 'Bu ödülü aldın.'; if (this.haftaIler(j) < w.h[j].n) return 'Hedef henüz tamam değil.'; w.al[j] = 1; this.s.para += this.haftaPara(); this.xpVer(25); return null; };
 P.haftaPaket = function (c) { const w = this.s.hafta; if (!w || w.al.some(x => !x)) return 'Önce üç hedefi de tamamla.'; if (w.paket || c.haftaB >= w.no) return 'Bu haftanın paketini aldın.'; w.paket = 1; c.haftaB = w.no; c.bilet++; return null; };
 P.haftaKalan = (t = Date.now()) => 7 - (gunNo(t) + 3)%7;

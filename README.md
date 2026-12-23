@@ -145,6 +145,15 @@ Oyuncu karar vermezse proje müdürü varsa 4 gün, yoksa Nuri Usta 12 gün sonr
 ### Bitirme bileti ve kararlar
 Bilet kullanılınca şantiyenin kalan bütün kararları (o an bekleyen dahil) tek tek o bina için en doğru seçenekle verilir: fiyat etkisinin satılmamış dairelere yansıması, alıcı ilgisi, deprem dayanımı ve kusur giderme değeri artı, bedel ve riskin beklenen zararı eksi. Riskli seçenekler seçilmez, pahalı semtte lüks, ucuz semtte sade seçenekler gelir. Kararların bedeli onay düğmesindeki tutara eklenir. Otomatik kararlar "Şantiyede söz sahibi ol" görevine sayılmaz. Bitmiş binada verilmemiş karar kalmaz.
 
+## Şirketlerim (birden çok kayıt)
+Her şirket ayrı kaydedilir. Ayarlar > "Şirketlerim · yeni şirket kur" ile yeni şirket kurulur; oynanan şirket silinmez, listede bekler. Açılış ekranında bütün şirketler "Devam et" düğmesiyle listelenir. Bir şirkete geçince diğeri kaldığı yerde bekler, dönünce sen yokken geçen günler işlenir (en fazla 120 gün). En fazla 10 şirket. "Bu şirketi sil" yalnızca oynananı siler. Kayıtlar bu cihaza, iPhone'da uygulamanın kalıcı alanına ve bağlıysa Claude hesabına yazılır (`sirketler-ekran.js`, test: `python3 test/sirketler.py`).
+
+## Ödül dengesi (v0.14)
+Ölçüm: eskiden ilk 180 oyun gününde görev ödülleri (ort. 264 Mn) işten kazanılandan fazlaydı, batmak imkânsızdı.
+- Şirket görevleri: 2 Mn'ye kadar olan öğretici ödüller aynı, üstündeki kısmın %45'i (`K.ODUL_ORAN`). Toplam 21,7 Mrd → yaklaşık 10 Mrd.
+- Günlük ödül, günlük 5 iş, haftalık hedefler yaklaşık üçte birine indi (seviye 1'de gerçek gün başına 18 Mn → 6 Mn).
+- Sonuç (otomatik oyuncu, 1500 gün): dikkatli oyuncu 40 oyunda 1 kez, pervasız oyuncu 20 oyunda 9 kez batıyor.
+
 ## İflas
 
 Kasa eksiye düştüğü gün sayaç başlar, üst çubukta kasanın altında “İflasa N gün” yazar ve kasaya dokununca kriz masası açılır.

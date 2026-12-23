@@ -55,7 +55,7 @@ const GUN5 = {
  donustur:{ad:n=>`${n} m² inşaat tamamla`,v:s=>s.ist.m2,n:o=>1500+Math.round(o.s.lv*350/500)*500,kos:o=>suren(o)>=2,z:1.4,e:'santiyeler',m2:1}};
 const gunSonu = (t = Date.now()) => { const d = new Date(t); d.setHours(24, 0, 0, 0); return d.getTime(); };
 P.gun5Kalan = (t = Date.now()) => Math.max(0, Math.round((gunSonu(t) - t)/1000));
-P.gun5Para = function (j) { const h = this.s.gun5.h[j]; return yuv(Math.max((1.2 + this.s.lv*.9)*1e6, this.s.ist.ciro*.0006)*GUN5[h.k].z); };
+P.gun5Para = function (j) { const h = this.s.gun5.h[j]; return yuv(Math.max((.4 + this.s.lv*.3)*1e6, this.s.ist.ciro*.0002)*GUN5[h.k].z); };
 P.gun5Iler = function (j) { const h = this.s.gun5.h[j]; return Math.max(0, Math.min(h.n, GUN5[h.k].v(this.s) - h.b)); };
 // gün değişince yeni beş iş gelir. Bitirilip ödülü unutulan işlerin parası kasaya yatar.
 P.gun5Bak = function (t) { const s = this.s, no = K.gunNo(t); if (s.gun5 && s.gun5.no >= no) return s.gun5; let unut = 0; const dun = s.gun5 ? s.gun5.h.map(h => h.k) : []; if (s.gun5) s.gun5.h.forEach((h,j) => { if (!s.gun5.al[j] && this.gun5Iler(j) >= h.n) { unut += this.gun5Para(j); s.gun5T++; } }); if (unut) { s.para += unut; this.ekle('iyi', `Dünkü görevlerin ödülü kasana yattı: +${this.tl(unut)}`); }

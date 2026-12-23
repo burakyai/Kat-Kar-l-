@@ -28,7 +28,7 @@ function iflasGoster() { const f = S.iflas; if (!f) return; const yil = f.yil ? 
    <p class="mut">${ESC(f.neden)}</p>${oz([['Ayakta kaldı', yil], ['Seviye', f.lv], ['Biten bina', f.bitti], ['Satılan daire', f.satilan], ['En yüksek değer', tl(f.mx)], ['Toplam ciro', tl(f.ciro)]])}
    <p class="mut">Satın aldığın paketler, hızlandırmalar ve biletler yeni şirkette de seninle.</p><button class="ana tam" data-yeni>Yeni şirket kur</button></div>`);
   $('dia').onclick = e => { if (!e.target.closest('[data-yeni]')) return; CZ.mezar ||= []; CZ.mezar.unshift({ ad: S.ad, renk: S.renk, gun: f.gun, lv: f.lv, bitti: f.bitti, satilan: f.satilan, mx: f.mx, t: Date.now() }); CZ.mezar.length = Math.min(CZ.mezar.length, 12); cuzdanYaz(true);
-    try { localStorage.removeItem(ANAHTAR); } catch (x) {} Odeme.yedekYaz(ANAHTAR, '', true); pkap(); O = S = null; baslangic(); }; }
+    try { localStorage.removeItem(ANAHTAR); } catch (x) {} Odeme.yedekYaz(ANAHTAR, '', true); if (typeof skCikar === 'function') skCikar(S.kid); pkap(); O = S = null; baslangic(); }; }
 // başlangıç ekranında batan şirketler
 { const eskiB = baslangic; baslangic = function () { eskiB(); let e = $('mez'); if (!e) { e = document.createElement('div'); e.id = 'mez'; $('yeni').appendChild(e); } const l = (CZ.mezar || []).slice(0, 4);
   e.innerHTML = l.length ? `<span class="eti">Batan şirketlerin</span>${l.map(m => `<div class="mzr"><i style="background:${ESC(m.renk || '#888')}"></i><b>${ESC(m.ad)}</b><small>Sv ${m.lv} · ${Math.floor(m.gun / 360) ? Math.floor(m.gun / 360) + ' yıl' : Math.floor(m.gun / 30) + ' ay'} · ${m.bitti} bina</small></div>`).join('')}` : ''; }; }

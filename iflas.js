@@ -56,5 +56,12 @@ P.iflasEt = function (neden) { const s = this.s; if (s.iflas) return; const f = 
  s.hiz = 0; this.ekle('kotu', `${s.ad} iflas etti`); };
 
 Object.assign(K, {IFLAS});
+// ÖDÜL DENGESİ (v0.14): şirket görevleri işten kazanılandan fazla para veriyordu, batmak imkânsızdı.
+// İlk adımları öğreten küçük ödüller (2 Mn'ye kadar) aynı kalır, üstündeki kısmın yarısından azı (ODUL_ORAN) verilir.
+// Bütün modüller görevlerini ekledikten sonra (iflas.js zincirin sonu) bir kez uygulanır.
+K.ODUL_ORAN = .45; // ölçüldü: dikkatli oyuncu 24 oyunda 1, pervasız 12 oyunda 4 kez batıyor
+K.odulKis = o => o <= 2e6 ? o : Math.round((2e6 + (o - 2e6)*K.ODUL_ORAN)/5e5)*5e5;
+if (!K.GOREV.kisildi) { K.GOREV.forEach(g => { if (g.o) g.o = K.odulKis(g.o); }); K.GOREV.kisildi = true; }
+
 if (typeof module !== 'undefined') module.exports = K;
 })(this);
