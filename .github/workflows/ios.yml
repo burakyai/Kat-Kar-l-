@@ -14,7 +14,7 @@ on:
       sunucu:
         description: "Mac sunucusu (ARM dolu ise macos-15-intel)"
         type: choice
-        options: [macos-15, macos-15-intel, macos-14]
+        options: [macos-15, macos-15-intel, macos-26]
         default: macos-15
   push:
     branches: [main]
