@@ -1,0 +1,37 @@
+name: Anahtar kontrolü
+
+# App Store Connect anahtarlarının doğru girildiğini Mac beklemeden kontrol eder.
+# Hiçbir gizli değeri yazdırmaz: yalnızca biçimin doğru olup olmadığını ve Apple'ın anahtarı kabul edip etmediğini söyler.
+on:
+  workflow_dispatch:
+
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API_KEY: ${{ secrets.APPSTORE_API_KEY }}
+      KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+      ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - run: pip install -q pyjwt cryptography requests
+      - shell: python
+        run: |
+          import os, re, time, jwt, requests
+          k, i, s, t = (os.environ.get(x, '') for x in ('KEY_ID', 'ISSUER_ID', 'API_KEY', 'TEAM_ID'))
+          ok = True
+          def sat(ad, kosul, not_):
+              global ok
+              print(('TAMAM ' if kosul else 'HATA  ') + ad + ('' if kosul else ' -> ' + not_)); ok &= kosul
+          sat('APPSTORE_KEY_ID biçimi (10 harf/rakam)', bool(re.fullmatch(r'[A-Z0-9]{10}', k.strip())), f'uzunluk {len(k.strip())}, içinde BEGIN var: {"BEGIN" in k}')
+          sat('APPSTORE_ISSUER_ID biçimi', bool(re.fullmatch(r'[0-9a-f-]{36}', i.strip())), f'uzunluk {len(i.strip())}')
+          sat('APPLE_TEAM_ID biçimi', bool(re.fullmatch(r'[A-Z0-9]{10}', t.strip())), f'uzunluk {len(t.strip())}')
+          sat('APPSTORE_API_KEY başlığı', '-----BEGIN PRIVATE KEY-----' in s and '-----END PRIVATE KEY-----' in s, f'{len(s.splitlines())} satır')
+          try:
+              tok = jwt.encode({'iss': i.strip(), 'iat': int(time.time()), 'exp': int(time.time()) + 600, 'aud': 'appstoreconnect-v1'}, s.strip(), algorithm='ES256', headers={'kid': k.strip(), 'typ': 'JWT'})
+              r = requests.get('https://api.appstoreconnect.apple.com/v1/apps?limit=1', headers={'Authorization': 'Bearer ' + tok}, timeout=30)
+              sat('Apple anahtarı kabul etti', r.status_code == 200, f'HTTP {r.status_code}')
+          except Exception as e:
+              sat('Anahtar okunabildi', False, type(e).__name__)
+          raise SystemExit(0 if ok else 1)
