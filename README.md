@@ -99,8 +99,8 @@ Arsalar gerçek parselleri göstermez. Haritadaki evler, fiyatlar, kişiler ve f
 
 | Secret | Değer |
 |---|---|
-| `APPSTORE_API_KEY` | App Store Connect API anahtarının `.p8` dosyasının içeriği (Derin Dünya ile aynı "GitHub" anahtarı) |
-| `APPSTORE_KEY_ID` | `RANRVQU8P7` |
+| `APPSTORE_API_KEY` | App Store Connect API anahtarının `.p8` dosyasının içeriği (`AuthKey_3FNST4XDVL.p8`) |
+| `APPSTORE_KEY_ID` | `3FNST4XDVL` ("Kat Karsiligi Admin", Admin yetkili; bulut imzalama Admin ister) |
 | `APPSTORE_ISSUER_ID` | `c69ca440-ea1b-4d55-b55d-2b0a6779b06b` |
 | `APPLE_TEAM_ID` | `Z9MT43LY63` |
 
@@ -110,6 +110,8 @@ Arsalar gerçek parselleri göstermez. Haritadaki evler, fiyatlar, kişiler ve f
 - Sürüm 1.0 metinleri, destek adresi, telif, 6 ekran görüntüsü (1206×2622) ve inceleme notu girildi.
 - 17 uygulama içi satın alma oluşturuldu: Türkçe ad ve açıklama, TL fiyat, yalnızca Türkiye, inceleme görüntüsü (`magaza/iap/`). İlk gönderimde sürümle birlikte seçilmeleri gerekir.
 - AdMob: yayıncı `pub-2406313900920419`, uygulama `ca-app-pub-2406313900920419~4547841287`, ödüllü ve ara reklam birimleri `app/kabuk.js` içinde.
+
+**23 Aralık 2026:** Yapı 123 (sürüm 1.0) ve 17 satın alma Apple incelemesine gönderildi. Onaylanınca Türkiye'de otomatik yayına girer.
 
 İncelemeye gönderme sırası: build TestFlight'a düşer → sürüm 1.0 sayfasında build seçilir → aynı sayfada 17 ürün işaretlenir → "Add for Review" → "Submit to App Review".
 
